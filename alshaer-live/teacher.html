@@ -1,0 +1,886 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><script>
+/* شاشة أخطاء: بدل الصفحة البيضاء تظهر رسالة الخطأ الحقيقية */
+(function(){function show(m){try{var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;color:#a3122f;padding:20px;font:600 14px/1.7 Cairo,Tahoma,sans-serif;direction:ltr;text-align:left;overflow:auto;white-space:pre-wrap';document.body.appendChild(d)}d.textContent='خطأ في تشغيل الصفحة / Error:\n\n'+m+'\n\nhttps? '+window.isSecureContext+'\nUA: '+navigator.userAgent}catch(e){}}
+window.addEventListener('error',function(e){show((e.message||'')+(e.filename?'\n'+e.filename+':'+e.lineno:''))});
+window.addEventListener('unhandledrejection',function(e){show('Promise: '+(e.reason&&(e.reason.message||e.reason)))});
+setTimeout(function(){var r=document.getElementById('root');if(r&&!r.children.length)show('الصفحة لم تُرسم. تحقق من الاتصال بالإنترنت (React/Firebase) ومن أن الصفحة على HTTPS.\ntypeof React='+typeof React+' firebase='+typeof firebase)},6000)})();
+</script><meta name="theme-color" content="#4338ca"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>الشاعر لايف - المدرس</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
+<script>window.__fb=function(t,u){if(!t())document.write('<script src="'+u+'"><\/script>')}</script>
+<script>__fb(function(){return window.firebase},'https://cdn.jsdelivr.net/npm/firebase@9.22.1/firebase-app-compat.js')</script>
+<script>__fb(function(){return window.firebase},'https://cdnjs.cloudflare.com/ajax/libs/firebase/9.22.1/firebase-app-compat.min.js')</script>
+<script>__fb(function(){return window.firebase&&firebase.database},'https://cdn.jsdelivr.net/npm/firebase@9.22.1/firebase-database-compat.js')</script>
+<script>__fb(function(){return window.firebase&&firebase.database},'https://cdnjs.cloudflare.com/ajax/libs/firebase/9.22.1/firebase-database-compat.min.js')</script>
+<script>__fb(function(){return window.firebase&&firebase.storage},'https://cdn.jsdelivr.net/npm/firebase@9.22.1/firebase-storage-compat.js')</script>
+<script>__fb(function(){return window.firebase&&firebase.storage},'https://cdnjs.cloudflare.com/ajax/libs/firebase/9.22.1/firebase-storage-compat.min.js')</script>
+
+<style>:root{--bg:#f2f4fa;--card:#fff;--ink:#0f172a;--mu:#64748b;--ln:#e5e9f3;--p:#4f46e5;--p2:#7c3aed;--pl:#eef0ff;--g:#16a34a;--gl:#e8f7ee;--r:#e11d48;--rl:#fdecef;--o:#f59e0b;--ol:#fff4de;--b:#0ea5e9;--bl:#e5f5fd;--sh:0 1px 2px rgba(15,23,42,.05),0 10px 30px -14px rgba(15,23,42,.18)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.6;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:1rem}
+.hero{background:linear-gradient(135deg,#3730a3 0%,#5b21b6 100%);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 70px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.07);top:-140px;left:-90px}
+.hero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05);bottom:-100px;right:-40px}
+.hero .in{max-width:1000px;margin:auto;position:relative;z-index:1;display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:800;font-size:1.25rem;flex:none}
+.hero h1{font-size:1.15rem;font-weight:800;line-height:1.3}.hero small{opacity:.8;font-size:.82rem}
+.sp{flex:1;min-width:0}
+.ghost{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer}
+.hsel{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:12px;padding:8px 12px;font-weight:700;width:auto;margin:0;max-width:46%}
+.hsel option{color:#0f172a}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 48px}
+.up{margin-top:-46px;position:relative;z-index:2}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px;text-align:right;cursor:pointer;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:132px;position:relative;transition:transform .15s,border-color .15s;color:inherit}
+.tile:active{transform:scale(.97)}.tile:hover{border-color:#c4caf5}
+.ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:1.45rem;margin-bottom:4px}
+.c1{background:#fdecef}.c2{background:#eef0ff}.c3{background:#e5f5fd}.c4{background:#fff4de}.c5{background:#fdeaf6}.c6{background:#e8f7ee}.c7{background:#f1ecff}.c8{background:#e6f7f5}
+.tile b{font-size:1rem;font-weight:800}.tile small{color:var(--mu);font-size:.8rem;line-height:1.35}
+.pill{position:absolute;top:12px;left:12px;font-size:.7rem;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--rl);color:var(--r);display:flex;align-items:center;gap:5px}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--r);animation:pl 1.2s infinite}
+@keyframes pl{50%{opacity:.25}}
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--ln);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}
+.bar .in{max-width:1000px;margin:auto;display:flex;align-items:center;gap:10px}
+.back{width:40px;height:40px;border-radius:12px;border:1px solid var(--ln);background:#fff;font-size:1.15rem;cursor:pointer;flex:none}
+.bar h2{font-size:1.05rem;font-weight:800;flex:1}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:18px;box-shadow:var(--sh);margin-top:14px}
+.c h3{font-size:1rem;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.mu{color:var(--mu);font-size:.88rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row input,.row select{flex:1;margin:0;min-width:0}
+.i{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--ln)}.i:last-child{border:0;padding-bottom:0}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--ln);border-radius:12px;background:#fff;color:var(--ink);outline:0;margin-top:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--p);box-shadow:0 0 0 4px #4f46e51a}
+input[type=checkbox],input[type=radio]{width:auto;margin:0}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 8px 18px -10px #4f46e5;transition:opacity .15s}
+.btn:active{opacity:.85}.btn:disabled{opacity:.5;cursor:default}
+.btn.s{background:#fff;color:var(--ink);border:1.5px solid var(--ln);box-shadow:none}
+.btn.d{background:var(--r);box-shadow:0 8px 18px -10px var(--r)}.btn.ok{background:var(--g);box-shadow:0 8px 18px -10px var(--g)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}.btn.w{width:100%}
+.alert{padding:12px 14px;border-radius:14px;background:var(--ol);color:#92580a;font-weight:600;font-size:.9rem;margin-top:12px}
+.alert.ok{background:var(--gl);color:#146c34}.alert.er{background:var(--rl);color:#a3122f}.alert.in{background:var(--pl);color:#3b32b3}
+.ban{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #f9c3cd;border-radius:20px;padding:14px 16px;box-shadow:var(--sh);margin-bottom:14px}
+.ban .dot{width:12px;height:12px;border-radius:50%;background:var(--r);animation:pl 1.2s infinite;flex:none}
+.stage{position:relative;aspect-ratio:16/9;background:#0b1020;border-radius:20px;overflow:hidden;box-shadow:var(--sh);margin-top:14px}
+.stage video,.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#0b1020}
+.stage .ph{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;text-align:center;padding:20px;font-size:.95rem;z-index:1}
+.stage .ph b{color:#fff;display:block;font-size:1.05rem}.stage .ph .em{font-size:2.6rem}
+.ov{position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:3}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(15,23,42,.68);color:#fff;border-radius:99px;padding:4px 11px;font-size:.78rem;font-weight:700;backdrop-filter:blur(6px)}
+.chip.live{background:var(--r)}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:16px}.bars i{width:4px;border-radius:2px;background:#cbd5e1}.bars small{margin-inline-start:6px;font-size:.78rem;font-weight:700}
+.l4 i.on,.l3 i.on{background:#22c55e}.l2 i.on{background:#f59e0b}.l1 i.on{background:#ef4444}
+.light .bars i{background:#dfe4ee}
+.grid2{display:grid;gap:0 14px;grid-template-columns:1fr}
+@media(min-width:900px){.grid2{grid-template-columns:1.55fr 1fr;align-items:start}}
+.chat{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px;margin-bottom:6px}
+.m{max-width:86%;padding:8px 12px;border-radius:14px 14px 14px 4px;background:#f1f3f9;align-self:flex-start;font-size:.92rem;word-break:break-word}
+.m b{display:block;font-size:.72rem;color:var(--mu)}.m small{display:block;font-size:.68rem;color:var(--mu);opacity:.8}
+.m.me{align-self:flex-end;background:var(--pl);border-radius:14px 14px 4px 14px}.m.t{background:var(--ol)}
+.empty{text-align:center;color:var(--mu);padding:26px 10px;font-size:.92rem}.empty .em{font-size:2.2rem;display:block;margin-bottom:6px}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.dot2{width:36px;height:36px;border-radius:11px;background:var(--pl);color:var(--p);display:grid;place-items:center;font-weight:800;flex:none}
+.who b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--pl);color:var(--p)}
+.tag.g{background:var(--gl);color:var(--g)}.tag.r{background:var(--rl);color:var(--r)}.tag.o{background:var(--ol);color:#b45309}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ctl .btn{flex:1;min-width:104px}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--ln);border-radius:14px;margin-top:12px;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--p)}
+.q{padding:14px 0;border-bottom:1px solid var(--ln)}.q:last-of-type{border:0}
+.q>b{display:block;margin-bottom:8px}
+.opt{display:block;padding:11px 14px;border:1.5px solid var(--ln);border-radius:12px;margin-top:8px;cursor:pointer;transition:.12s}
+.opt.on{border-color:var(--p);background:var(--pl);font-weight:700}.opt input{display:none}
+.prog{height:8px;border-radius:9px;background:var(--ln);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:linear-gradient(90deg,#4f46e5,#7c3aed);border-radius:9px;transition:width .25s}
+.prog.rd i{background:linear-gradient(90deg,#f43f5e,#e11d48)}.prog.gn i{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.score{width:128px;height:128px;border-radius:50%;margin:8px auto 14px;display:grid;place-items:center;font-size:2rem;font-weight:800;color:var(--p);background:conic-gradient(var(--p) var(--v),#e8ebf6 0)}
+.score span{width:104px;height:104px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.ans{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ans div{padding:6px 12px;border-radius:10px;font-size:.88rem;font-weight:600}
+.ans .w{background:var(--rl);color:#a3122f}.ans .r{background:var(--gl);color:#146c34}
+.top3{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:20px;padding:20px;text-align:center;margin-top:14px;box-shadow:var(--sh)}
+.top3 .big{font-size:2.6rem;font-weight:800;line-height:1.2}.top3 small{opacity:.85}
+.rk{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px}.rk.me{background:var(--pl)}
+.rk .n{width:34px;text-align:center;font-weight:800;color:var(--mu)}.rk .bd{flex:1;min-width:0}
+.scroll{overflow:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{padding:10px 12px;border-bottom:1px solid var(--ln);text-align:center;white-space:nowrap}
+th{background:#f7f8fc;color:var(--mu);font-weight:700;position:sticky;top:0}td:first-child,th:first-child{text-align:right;position:sticky;right:0;background:#fff;font-weight:700}th:first-child{background:#f7f8fc}
+textarea{resize:vertical;line-height:1.6}
+.login{max-width:420px;margin:-44px auto 0;position:relative;z-index:2;padding:0 16px}
+.login .c{text-align:center;padding:24px}.login .lg{font-size:2.4rem;margin-bottom:4px}
+.lbl{font-size:.8rem;font-weight:700;color:var(--mu);margin-top:12px;display:block}
+#rd{margin-top:10px;border-radius:14px;overflow:hidden}
+@media(max-width:480px){.hsel{max-width:42%;font-size:.85rem}}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script><link rel="manifest" href="manifest-teacher.json"><link rel="apple-touch-icon" href="icon-teacher-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="لايف المدرس"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+(function(){
+  let ev,b;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  function bar(txt,fn){if(standalone||b)return;b=document.createElement('button');b.textContent=txt;
+    b.style.cssText='position:fixed;z-index:60;inset-inline:14px;bottom:calc(env(safe-area-inset-bottom) + 84px);max-width:420px;margin:auto;padding:12px 16px;border:0;border-radius:14px;font:700 .95rem Cairo,sans-serif;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed);box-shadow:0 12px 30px -10px rgba(79,70,229,.6);cursor:pointer';
+    b.onclick=()=>{fn&&fn();b.remove();b=null};document.body.appendChild(b);setTimeout(()=>b&&b.remove(),20000)}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;bar('⬇ ثبّت التطبيق على جهازك',()=>ev.prompt())});
+  addEventListener('appinstalled',()=>{b&&b.remove()});
+  if(ios&&!standalone)addEventListener('load',()=>setTimeout(()=>bar('للتثبيت: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية"'),2500));
+})();
+</script><link rel="icon" type="image/png" href="icon-teacher-192.png">
+<script>
+/* زر تثبيت التطبيق (PWA) */
+(function(){var ev,b;function mk(t,fn){if(b)b.remove();b=document.createElement('button');b.textContent=t;b.style.cssText='position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:9000;background:#4338ca;color:#fff;border:0;border-radius:99px;padding:12px 20px;font:700 14px Cairo,Tahoma,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)';b.onclick=fn;document.body.appendChild(b);setTimeout(function(){b&&b.remove()},20000)}
+var std=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(!std)addEventListener('load',function(){mk('📲 تثبيت التطبيق',function(){b.remove();ev.prompt()})});if(document.readyState==='complete'&&!std)mk('📲 تثبيت التطبيق',function(){b.remove();ev.prompt()})});
+addEventListener('appinstalled',function(){b&&b.remove()});
+if(!std&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent))addEventListener('load',function(){mk('📲 للتثبيت: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية»',function(){b.remove()})})})();
+</script>
+</head><body><div id="root"></div><script>
+/* ===== مساعد الكاميرا والمايك: يفحص السبب الحقيقي ويشرحه بالعربي ===== */
+window.mediaErr=function(e){var n=e&&e.name,m=(e&&e.message)||'';
+ if(m==='INSECURE')return 'المتصفح يمنع الكاميرا والمايك لأن الصفحة ليست على HTTPS. افتح الرابط الذي يبدأ بـ https:// (ارفع الملف على Firebase Hosting أو Netlify أو GitHub Pages). الفتح من ملف على الهاتف أو من http:// لن يعمل.';
+ if(m==='NOAPI')return 'هذا المتصفح لا يدعم الكاميرا/المايك، غالباً لأنك داخل متصفح تطبيق (واتساب/فيسبوك/تيليجرام). افتح الرابط من Chrome (أندرويد) أو Safari (آيفون).';
+ if(m==='IFRAME')return 'الصفحة مفتوحة داخل إطار (iframe/Google Sites/Apps Script) والمتصفح يمنع الصلاحيات هناك. افتح الرابط مباشرةً في تبويب مستقل.';
+ if(n==='NotAllowedError'||n==='SecurityError'||n==='PermissionDeniedError')return 'تم رفض الإذن. اضغط على 🔒 بجوار الرابط ← الأذونات ← اختر «سماح» للكاميرا والميكروفون ثم أعد تحميل الصفحة. وإن لم تظهر: إعدادات الهاتف ← التطبيقات ← Chrome ← الأذونات.';
+ if(n==='NotFoundError'||n==='DevicesNotFoundError')return 'لم يتم العثور على كاميرا أو ميكروفون في الجهاز.';
+ if(n==='NotReadableError'||n==='TrackStartError')return 'الكاميرا/الميكروفون مشغولان بتطبيق آخر. أغلق التطبيقات الأخرى وحاول مجدداً.';
+ return 'تعذر تشغيل الكاميرا/الميكروفون ('+(n||m)+').'};
+window.getMedia=async function(c){
+ if(!window.isSecureContext)throw new Error('INSECURE');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error(window.top!==window?'IFRAME':'NOAPI');
+ try{return await navigator.mediaDevices.getUserMedia(c)}
+ catch(e){
+  if(e&&e.name==='OverconstrainedError')return await navigator.mediaDevices.getUserMedia({video:!!c.video,audio:!!c.audio});
+  if(e&&e.name==='NotAllowedError'&&window.top!==window)throw new Error('IFRAME');
+  throw e}};
+/* منع قفل الشاشة أثناء البث/المشاهدة على الموبايل */
+window.keepAwake=async function(on){window._wlw=on;try{if(!on){window._wl&&window._wl.release();window._wl=null;return}if('wakeLock' in navigator)window._wl=await navigator.wakeLock.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&window._wlw)window.keepAwake(true)});
+</script>
+<script>(function(){
+const { useState, useEffect, useRef } = React;
+firebase.initializeApp({ apiKey: "AIzaSyBrhm4566518XQ5ieWw1W9w55cZatVk4Y4", authDomain: "data-a7ab2.firebaseapp.com", databaseURL: "https://data-a7ab2-default-rtdb.firebaseio.com", projectId: "data-a7ab2", storageBucket: "data-a7ab2.firebasestorage.app", appId: "1:302828182285:web:c5a7206640de4f714b6e44" });
+const D = firebase.database(), S = firebase.storage();
+/* اختياري: خادم TURN مجاني (metered.ca/tools/openrelay). اتركهما فارغين إن لم تحتجه */
+const TURN_APP = '', TURN_KEY = '';
+let ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:global.stun.twilio.com:3478'] },
+        /* خادم TURN عام مجاني للتجربة فقط (يحل مشكلة شبكات الموبايل). الأفضل استبداله بمفتاحك الخاص من metered.ca */
+        { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }] };
+async function loadIce() { if (!TURN_APP || !TURN_KEY)
+    return; try {
+    const r = await fetch(`https://${TURN_APP}.metered.live/api/v1/turn/credentials?apiKey=${TURN_KEY}`);
+    const l = await r.json();
+    if (Array.isArray(l))
+        ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, ...l] };
+}
+catch (e) { } }
+const arr = x => x ? Object.values(x) : [];
+const tm = t => new Date(t).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+const dt = t => new Date(t).toLocaleDateString('ar-EG');
+function useVal(path, q) {
+    const [v, setV] = useState(null);
+    useEffect(() => {
+        if (!path) {
+            setV(null);
+            return;
+        }
+        const r = q ? q(D.ref(path)) : D.ref(path), f = s => setV(s.val());
+        r.on('value', f);
+        return () => r.off('value', f);
+    }, [path]);
+    return v;
+}
+function parseQ(t) {
+    return t.trim().split(/\n\s*\n/).map(b => {
+        const l = b.split('\n').map(x => x.trim()).filter(Boolean), o = l.slice(1);
+        return { q: l[0], o: o.map(x => x.replace(/^\*\s*/, '')), a: o.findIndex(x => x[0] === '*') };
+    }).filter(x => x.o.length > 1 && x.a >= 0);
+}
+function ytId(u) { u = String(u || '').trim(); const m = u.match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/) || u.match(/^([\w-]{11})$/); return m && m[1]; }
+const lvl = (rtt, loss, st) => { if (st !== 'connected')
+    return 0; if (rtt == null)
+    rtt = 200; return rtt < 150 && loss < .02 ? 4 : rtt < 300 && loss < .05 ? 3 : rtt < 600 && loss < .12 ? 2 : 1; };
+const SIG = ['غير متصل', 'ضعيف جداً', 'ضعيف', 'جيد', 'ممتاز'];
+function Bars({ l, text }) { return React.createElement("span", { className: 'bars l' + l },
+    [6, 9, 12, 16].map((h, i) => React.createElement("i", { key: i, className: i < l ? 'on' : '', style: { height: h } })),
+    text && React.createElement("small", null, SIG[l])); }
+function Tile({ ic, c, t, s, onClick, pill }) { return React.createElement("button", { className: "tile", onClick: onClick },
+    pill && React.createElement("span", { className: "pill" }, pill),
+    React.createElement("span", { className: 'ic ' + c }, ic),
+    React.createElement("b", null, t),
+    React.createElement("small", null, s)); }
+function Page({ t, back, children, right }) { return React.createElement(React.Fragment, null,
+    React.createElement("div", { className: "bar" },
+        React.createElement("div", { className: "in" },
+            React.createElement("button", { className: "back", onClick: back }, "\u2192"),
+            React.createElement("h2", null, t),
+            right)),
+    React.createElement("div", { className: "wrap" }, children)); }
+function Empty({ ic, t }) { return React.createElement("div", { className: "empty" },
+    React.createElement("span", { className: "em" }, ic || '📭'),
+    t); }
+function App() {
+    const [ok, setOk] = useState(false), [pw, setPw] = useState(''), [bad, setBad] = useState(false), [core, setCore] = useState({ classes: [], students: [] });
+    const [cid, setCid] = useState(localStorage.tcid || ''), [page, setPage] = useState('home');
+    const [live, setLive] = useState(false), [ending, setEnding] = useState(false), [ttl, setTtl] = useState(''), [sid, setSid] = useState(''), [cm, setCm] = useState('');
+    const [sharing, setSharing] = useState(false), [micOn, setMicOn] = useState(true), [camOn, setCamOn] = useState(true), [hp, setHp] = useState(true), [peers, setPeers] = useState({});
+    const [lt, setLt] = useState(''), [lu, setLu] = useState(''), [qt, setQt] = useState(''), [qb, setQb] = useState(''), [up, setUp] = useState(''), [attSid, setAttSid] = useState(''), [eq, setEq] = useState('');
+    const R = useRef({ pcs: {}, auds: {}, kk: {}, att: {} }).current, mev = useRef(), chRef = useRef(), fl = useRef();
+    const lecs = useVal(cid && 'live/lectures/' + cid), files = useVal(cid && 'live/files/' + cid), quizzes = useVal(cid && 'live/quizzes/' + cid) || {};
+    const emails = useVal(cid && 'live/emails/' + cid) || {}, results = useVal(ok && 'live/results') || {}, logs = useVal(cid && 'live/logs/' + cid) || {}, att = useVal(attSid && 'live/att/' + attSid) || {};
+    const chat = useVal(cid && sid && `live/chat/${cid}/${sid}`, r => r.limitToLast(100));
+    const hands = useVal(cid && 'live/hands/' + cid) || {}, talk = useVal(cid && 'live/talk/' + cid) || {}, kicked = useVal(cid && sid && `live/kicked/${cid}/${sid}`) || {};
+    R.talk = talk;
+    useEffect(() => { Object.keys(R.auds).forEach(k => R.auds[k].muted = !talk[k]); }, [talk]);
+    useEffect(() => { Object.keys(kicked).forEach(k => R.kk[k] = 1); }, [kicked]);
+    useEffect(() => { if (chRef.current)
+        chRef.current.scrollTop = 1e9; }, [chat]);
+    useEffect(() => { localStorage.tcid = cid; }, [cid]);
+    useEffect(() => { if (live && page === 'live' && mev.current && R.curV)
+        mev.current.srcObject = new MediaStream([R.curV]); }, [page, live, sharing]);
+    useEffect(() => { if (page === 'att' && !attSid) {
+        const k = Object.keys(logs).sort().pop();
+        if (k)
+            setAttSid(k);
+    } }, [page, logs]);
+    const go = p => { history.pushState({ p }, ''); setPage(p); scrollTo(0, 0); };
+    const back = () => { if (history.state && history.state.p)
+        history.back();
+    else
+        setPage('home'); };
+    useEffect(() => { const f = () => setPage('home'); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
+    async function login() {
+        const v = (await D.ref('school_system/data').once('value')).val() || {};
+        if (pw !== (v.appPassword || 'Arafa@194'))
+            return setBad(true);
+        const c = { classes: arr(v.classes), students: arr(v.students) }, idx = {};
+        c.students.forEach(s => idx[s.id] = { n: s.name, c: s.classId });
+        D.ref('live/students').set(idx);
+        setCore(c);
+        setOk(true);
+        if (!c.classes.some(x => x.id === cid))
+            setCid(c.classes.length === 1 ? c.classes[0].id : '');
+    }
+    /* ===== البث ===== */
+    function tune() {
+        const n = Math.max(1, Object.keys(R.pcs).length), br = Math.max(12e4, Math.min(5e5, Math.floor(4e6 / n))), fps = n > 10 ? 15 : 24, sc = br < 25e4 ? 1.5 : 1;
+        Object.values(R.pcs).forEach(pc => pc.getSenders().forEach(s => {
+            if (s.track && s.track.kind === 'video') {
+                const p = s.getParameters();
+                p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
+                Object.assign(p.encodings[0], { maxBitrate: br, maxFramerate: fps, scaleResolutionDownBy: sc });
+                s.setParameters(p).catch(() => { });
+            }
+        }));
+    }
+    async function refresh() {
+        const out = {}, now = Date.now();
+        for (const u of Object.keys(R.pcs)) {
+            const pc = R.pcs[u];
+            let rtt = null, fl2 = 0;
+            try {
+                const st = await pc.getStats();
+                st.forEach(r => {
+                    if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded' && r.currentRoundTripTime != null)
+                        rtt = r.currentRoundTripTime * 1000;
+                    if (r.type === 'remote-inbound-rtp' && r.kind === 'video') {
+                        fl2 = r.fractionLost || 0;
+                        if (rtt == null && r.roundTripTime != null)
+                            rtt = r.roundTripTime * 1000;
+                    }
+                });
+            }
+            catch (e) { }
+            const l = lvl(rtt, fl2, pc.connectionState);
+            out[u] = { l, rtt: rtt == null ? null : Math.round(rtt) };
+            if (l > 0 && R.sid) {
+                const a = R.att[u];
+                if (!a) {
+                    R.att[u] = { t: now, e: now };
+                    D.ref(`live/att/${R.sid}/${u}`).set({ t: now, e: now });
+                }
+                else if (now - a.e > 6e4) {
+                    a.e = now;
+                    D.ref(`live/att/${R.sid}/${u}/e`).set(now);
+                }
+            }
+        }
+        setPeers(out);
+        tune();
+    }
+    async function start() {
+        if (!cid)
+            return alert('اختر الصف أولاً');
+        await loadIce();
+        try {
+            R.stream = await getMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 24 } }, audio: { echoCancellation: !hp, noiseSuppression: true, autoGainControl: true } });
+        }
+        catch (e) {
+            return alert(mediaErr(e));
+        }
+        R.title = ttl.trim() || 'محاضرة ' + dt(Date.now());
+        R.cid = cid;
+        R.kk = {};
+        R.att = {};
+        R.curV = R.stream.getVideoTracks()[0];
+        for (const p of ['chat', 'hands', 'talk'])
+            await D.ref(`live/${p}/${cid}`).remove();
+        const s = R.sid = 's' + Date.now();
+        setSid(s);
+        const ses = D.ref('live/sessions/' + cid);
+        await ses.set({ title: R.title, t: Date.now(), sid: s });
+        ses.onDisconnect().remove();
+        D.ref(`live/logs/${cid}/${s}`).set({ title: R.title, t: Date.now() });
+        const j = R.j = D.ref('live/join/' + cid);
+        j.on('child_added', x => connect(x.key));
+        j.on('child_changed', x => connect(x.key));
+        j.on('child_removed', x => { if (R.pcs[x.key]) {
+            R.pcs[x.key].close();
+            delete R.pcs[x.key];
+            refresh();
+        } });
+        R.iv = setInterval(refresh, 3000);
+        setMicOn(true);
+        setCamOn(true);
+        setAttSid(s);
+        setLive(true);
+        keepAwake(true);
+    }
+    async function connect(u) {
+        if (R.kk[u])
+            return;
+        if (R.pcs[u])
+            R.pcs[u].close();
+        const base = D.ref(`live/rtc/${R.cid}/${u}`);
+        await base.remove();
+        const pc = R.pcs[u] = new RTCPeerConnection(ICE);
+        [R.curV, ...R.stream.getAudioTracks()].forEach(x => pc.addTrack(x, R.stream));
+        // صوت الطالب يصل للمدرس فقط، ويُسمع فقط إذا سمح له
+        pc.ontrack = e => { if (e.track.kind !== 'audio')
+            return; const a = R.auds[u] = R.auds[u] || new Audio(); a.srcObject = new MediaStream([e.track]); a.muted = !R.talk[u]; a.play().catch(() => { }); };
+        // صوت المدرس له أولوية عالية على الفيديو حتى لا ينقطع
+        pc.getSenders().forEach(s => {
+            if (!s.track)
+                return;
+            const p = s.getParameters();
+            p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
+            if (s.track.kind === 'audio')
+                Object.assign(p.encodings[0], { maxBitrate: 48000, priority: 'high', networkPriority: 'high' });
+            else
+                p.encodings[0].maxBitrate = 3e5;
+            s.setParameters(p).catch(() => { });
+        });
+        pc.onicecandidate = e => e.candidate && base.child('tc').push(e.candidate.toJSON());
+        pc.onconnectionstatechange = refresh;
+        const add = c => pc.remoteDescription ? pc.addIceCandidate(c).catch(() => { }) : setTimeout(() => add(c), 300);
+        base.child('answer').on('value', async (s) => { const a = s.val(); if (a && !pc.remoteDescription)
+            await pc.setRemoteDescription(a); });
+        base.child('sc').on('child_added', s => add(s.val()));
+        await pc.setLocalDescription(await pc.createOffer());
+        await base.child('offer').set({ type: pc.localDescription.type, sdp: pc.localDescription.sdp });
+        tune();
+    }
+    function swap(v) { R.curV = v; Object.values(R.pcs).forEach(pc => pc.getSenders().forEach(s => s.track && s.track.kind === 'video' && s.replaceTrack(v))); }
+    async function share() {
+        if (R.sharing)
+            return unshare();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia)
+            return alert('مشاركة الشاشة غير مدعومة على الموبايل، استخدم الكمبيوتر لها.');
+        let d;
+        try {
+            d = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        }
+        catch (e) {
+            return;
+        }
+        R.sharing = d;
+        const v = d.getVideoTracks()[0];
+        v.onended = unshare;
+        swap(v);
+        setSharing(true);
+    }
+    function unshare() {
+        if (!R.sharing)
+            return;
+        R.sharing.getTracks().forEach(x => x.stop());
+        R.sharing = null;
+        swap(R.stream.getVideoTracks()[0]);
+        setSharing(false);
+    }
+    function togMic() { const t = R.stream.getAudioTracks()[0]; t.enabled = !t.enabled; setMicOn(t.enabled); }
+    function togCam() { const t = R.stream.getVideoTracks()[0]; t.enabled = !t.enabled; setCamOn(t.enabled); }
+    async function stop() {
+        if (!confirm('إنهاء المحاضرة؟'))
+            return;
+        const cl = R.cid, sd = R.sid;
+        setEnding(true);
+        clearInterval(R.iv);
+        if (R.sharing) {
+            R.sharing.getTracks().forEach(x => x.stop());
+            R.sharing = null;
+            setSharing(false);
+        }
+        const now = Date.now();
+        Object.keys(R.att).forEach(u => { if (R.pcs[u])
+            D.ref(`live/att/${sd}/${u}/e`).set(now); });
+        R.j.off();
+        Object.values(R.pcs).forEach(p => p.close());
+        R.pcs = {};
+        Object.values(R.auds).forEach(a => a.srcObject = null);
+        R.auds = {};
+        setPeers({});
+        await D.ref('live/sessions/' + cl).remove();
+        await D.ref('live/chat/' + cl).remove();
+        setSid('');
+        for (const p of ['join', 'rtc', 'hands', 'talk'])
+            await D.ref(`live/${p}/${cl}`).remove();
+        D.ref(`live/kicked/${cl}/${sd}`).remove();
+        R.stream.getTracks().forEach(x => x.stop());
+        keepAwake(false);
+        setLive(false);
+        setEnding(false);
+    }
+    async function kick(u, n) {
+        if (!confirm('طرد ' + n + ' من المحاضرة؟'))
+            return;
+        R.kk[u] = 1;
+        await D.ref(`live/kicked/${R.cid}/${R.sid}/${u}`).set(true);
+        if (R.pcs[u]) {
+            R.pcs[u].close();
+            delete R.pcs[u];
+        }
+        D.ref(`live/join/${R.cid}/${u}`).remove();
+        D.ref(`live/hands/${R.cid}/${u}`).remove();
+        D.ref(`live/talk/${R.cid}/${u}`).remove();
+        refresh();
+    }
+    function unkick(u) { delete R.kk[u]; D.ref(`live/kicked/${R.cid}/${R.sid}/${u}`).remove(); }
+    function say() { const m = cm.trim(); if (!m || !sid)
+        return; D.ref(`live/chat/${cid}/${sid}`).push({ n: 'المدرس', id: 'T', m: m.slice(0, 300), t: Date.now() }); setCm(''); }
+    function mic(k, on) { const r = D.ref(`live/talk/${cid}/${k}`); if (on)
+        r.set(true);
+    else {
+        r.remove();
+        D.ref(`live/hands/${cid}/${k}`).remove();
+    } }
+    /* ===== الملفات والمسجلة والإيميلات ===== */
+    async function upl() {
+        const f = fl.current.files[0];
+        if (!cid || !f)
+            return alert('اختر الصف والملف أولاً');
+        if (f.size > 200 * 1048576)
+            return alert('الحد الأقصى 200 ميجابايت');
+        const id = 'f' + Date.now(), r = S.ref(`files/${cid}/${id}-${f.name.replace(/[^\w.\u0600-\u06FF-]+/g, '_')}`);
+        try {
+            const k = r.put(f);
+            k.on('state_changed', s => setUp(Math.round(100 * s.bytesTransferred / s.totalBytes) + '%'));
+            await k;
+            await D.ref(`live/files/${cid}/${id}`).set({ name: f.name, type: f.type, t: Date.now(), url: await r.getDownloadURL(), p: r.fullPath });
+            setUp('تم الرفع ✓');
+            fl.current.value = '';
+        }
+        catch (e) {
+            setUp('فشل الرفع، تحقق من قواعد Firebase Storage');
+        }
+    }
+    async function delF(k, p) { if (confirm('حذف الملف؟')) {
+        await S.ref(p).delete().catch(() => { });
+        D.ref(`live/files/${cid}/${k}`).remove();
+    } }
+    async function addLec() {
+        if (!cid)
+            return alert('اختر الصف أولاً');
+        const yt = ytId(lu);
+        if (!yt)
+            return alert('الرابط غير صحيح. الصق رابط فيديو يوتيوب.');
+        await D.ref(`live/lectures/${cid}/l${Date.now()}`).set({ title: lt.trim() || 'محاضرة ' + dt(Date.now()), t: Date.now(), yt });
+        setLt('');
+        setLu('');
+    }
+    function delLec(k) { if (confirm('حذف هذه المحاضرة من القائمة؟'))
+        D.ref(`live/lectures/${cid}/${k}`).remove(); }
+    const emList = () => Object.values(emails).map(x => x.e).join(', ');
+    function copyEm() {
+        (navigator.clipboard ? navigator.clipboard.writeText(emList()) : Promise.reject()).then(() => alert('تم نسخ ' + Object.keys(emails).length + ' بريد ✓'))
+            .catch(() => { const e = document.getElementById('emb'); e.select(); document.execCommand('copy'); alert('تم النسخ'); });
+    }
+    /* ===== الاختبارات ===== */
+    function addQ() {
+        if (!cid)
+            return alert('اختر الصف أولاً');
+        const qs = parseQ(qb);
+        if (!qt.trim() || !qs.length)
+            return alert('أدخل عنواناً وسؤالاً واحداً على الأقل، مع خيارين وإجابة صحيحة مسبوقة بـ *');
+        D.ref('live/quizzes/' + cid).push({ title: qt.trim(), qs, t: Date.now() });
+        setQt('');
+        setQb('');
+        alert('تم حفظ الاختبار ✓');
+    }
+    function delQ(k) { if (confirm('حذف الاختبار ونتائجه؟')) {
+        D.ref(`live/quizzes/${cid}/${k}`).remove();
+        D.ref('live/results/' + k).remove();
+    } }
+    /* ===================== الواجهة ===================== */
+    if (!ok)
+        return (React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "hero", style: { paddingBottom: 90 } },
+                React.createElement("div", { className: "in" },
+                    React.createElement("div", { className: "av" }, "\uD83C\uDF99"),
+                    React.createElement("div", { className: "sp" },
+                        React.createElement("h1", null, "\u0627\u0644\u0634\u0627\u0639\u0631 \u0644\u0627\u064A\u0641"),
+                        React.createElement("small", null, "\u0644\u0648\u062D\u0629 \u062A\u062D\u0643\u0645 \u0627\u0644\u0645\u062F\u0631\u0633")))),
+            React.createElement("div", { className: "login" },
+                React.createElement("div", { className: "c" },
+                    React.createElement("div", { className: "lg" }, "\uD83D\uDD10"),
+                    React.createElement("h3", { style: { justifyContent: 'center', fontSize: '1.2rem' } }, "\u062F\u062E\u0648\u0644 \u0627\u0644\u0645\u062F\u0631\u0633"),
+                    React.createElement("p", { className: "mu" }, "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0646\u0641\u0633\u0647\u0627 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645\u0629 \u0641\u064A \u0646\u0638\u0627\u0645 \u0627\u0644\u062D\u0636\u0648\u0631."),
+                    React.createElement("input", { type: "password", placeholder: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631", value: pw, onChange: e => setPw(e.target.value), onKeyDown: e => e.key === 'Enter' && login(), style: { textAlign: 'center' } }),
+                    bad && React.createElement("div", { className: "alert er" }, "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629"),
+                    React.createElement("button", { className: "btn w", style: { marginTop: 12 }, onClick: login }, "\u062F\u062E\u0648\u0644")))));
+    const roster = core.students.filter(s => s.classId === cid);
+    const L = Object.keys(lecs || {}).map(k => ({ ...lecs[k], k })).sort((a, b) => b.t - a.t);
+    const qkeys = Object.keys(quizzes).sort((a, b) => quizzes[a].t - quizzes[b].t);
+    const res = (k, id) => results[k] && results[k][id];
+    const table = roster.map(s => { let sc = 0, n = 0, dn = 0; qkeys.forEach(k => { n += quizzes[k].qs.length; const r = res(k, s.id); if (r) {
+        sc += r.s;
+        dn++;
+    } }); return { s, pct: n ? Math.round(100 * sc / n) : 0, dn }; }).sort((a, b) => b.pct - a.pct || b.dn - a.dn);
+    const rankOf = id => table.findIndex(r => r.s.id === id) + 1;
+    const connected = Object.keys(peers).filter(u => peers[u].l > 0).length;
+    const missingEm = roster.filter(s => !emails[s.id]);
+    function csv() {
+        const rows = [['الاسم', ...qkeys.map(k => quizzes[k].title), 'المتوسط %', 'الترتيب']];
+        table.forEach(r => rows.push([r.s.name, ...qkeys.map(k => { const x = res(k, r.s.id); return x ? x.s + '/' + x.n : '-'; }), r.pct, rankOf(r.s.id)]));
+        const b = new Blob(['\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'الدرجات.csv';
+        a.click();
+    }
+    const noCls = React.createElement("div", { className: "c" },
+        React.createElement(Empty, { ic: "\uD83D\uDC46", t: "\u0627\u062E\u062A\u0631 \u0627\u0644\u0635\u0641 \u0623\u0648\u0644\u0627\u064B \u0645\u0646 \u0627\u0644\u0635\u0641\u062D\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629" }));
+    /* ---------- الرئيسية ---------- */
+    if (page === 'home')
+        return (React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "hero" },
+                React.createElement("div", { className: "in" },
+                    React.createElement("div", { className: "av" }, "\uD83C\uDF99"),
+                    React.createElement("div", { className: "sp" },
+                        React.createElement("h1", null, "\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u062F\u0631\u0633"),
+                        React.createElement("small", null, "\u0627\u0644\u0634\u0627\u0639\u0631 \u0644\u0627\u064A\u0641")),
+                    React.createElement("select", { className: "hsel", value: cid, disabled: live || ending, onChange: e => setCid(e.target.value) },
+                        React.createElement("option", { value: "" }, "\u0627\u062E\u062A\u0631 \u0627\u0644\u0635\u0641"),
+                        core.classes.map(c => React.createElement("option", { key: c.id, value: c.id }, c.name))))),
+            React.createElement("div", { className: "wrap up" },
+                !cid && React.createElement("div", { className: "alert", style: { marginTop: 0, marginBottom: 14 } }, "\u0627\u062E\u062A\u0631 \u0627\u0644\u0635\u0641 \u0645\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0628\u0627\u0644\u0623\u0639\u0644\u0649 \u0644\u062A\u0628\u062F\u0623."),
+                live && React.createElement("div", { className: "ban" },
+                    React.createElement("span", { className: "dot" }),
+                    React.createElement("div", { className: "sp" },
+                        React.createElement("b", null, "\u0628\u062B \u062C\u0627\u0631\u064D \u0627\u0644\u0622\u0646"),
+                        React.createElement("div", { className: "mu" },
+                            connected,
+                            " \u0637\u0627\u0644\u0628 \u0645\u062A\u0635\u0644 \u0645\u0646 ",
+                            roster.length)),
+                    React.createElement("button", { className: "btn sm", onClick: () => go('live') }, "\u0627\u0644\u0639\u0648\u062F\u0629 \u0644\u0644\u0628\u062B")),
+                React.createElement("div", { className: "tiles" },
+                    React.createElement(Tile, { ic: "\uD83D\uDCE1", c: "c1", t: "\u0627\u0644\u0628\u062B \u0627\u0644\u0645\u0628\u0627\u0634\u0631", s: live ? 'المحاضرة جارية' : 'ابدأ محاضرة جديدة', pill: live && 'مباشر', onClick: () => go('live') }),
+                    React.createElement(Tile, { ic: "\uD83D\uDDD3", c: "c8", t: "\u0627\u0644\u062D\u0636\u0648\u0631", s: Object.keys(logs).length + ' محاضرة مسجلة', onClick: () => go('att') }),
+                    React.createElement(Tile, { ic: "\uD83C\uDF9E", c: "c2", t: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0627\u062A \u0627\u0644\u0645\u0633\u062C\u0644\u0629", s: L.length + ' محاضرة', onClick: () => go('rec') }),
+                    React.createElement(Tile, { ic: "\uD83D\uDCC1", c: "c3", t: "\u0627\u0644\u0645\u0644\u0641\u0627\u062A", s: Object.keys(files || {}).length + ' ملف', onClick: () => go('files') }),
+                    React.createElement(Tile, { ic: "\uD83D\uDCDD", c: "c4", t: "\u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A", s: qkeys.length + ' اختبار', onClick: () => go('quiz') }),
+                    React.createElement(Tile, { ic: "\uD83C\uDFC6", c: "c6", t: "\u0627\u0644\u062F\u0631\u062C\u0627\u062A \u0648\u0627\u0644\u062A\u0631\u062A\u064A\u0628", s: "\u062C\u062F\u0648\u0644 \u0643\u0644 \u0627\u0644\u0637\u0644\u0627\u0628", onClick: () => go('grades') }),
+                    React.createElement(Tile, { ic: "\uD83C\uDFAF", c: "c5", t: "\u062A\u062D\u0644\u064A\u0644 \u0627\u0644\u0623\u062E\u0637\u0627\u0621", s: "\u0623\u0643\u062B\u0631 \u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u062E\u0637\u0623\u064B", onClick: () => go('errors') }),
+                    React.createElement(Tile, { ic: "\u2709\uFE0F", c: "c7", t: "\u0625\u064A\u0645\u064A\u0644\u0627\u062A \u0627\u0644\u0635\u0641", s: (roster.length - missingEm.length) + ' من ' + roster.length + ' سجلوا', onClick: () => go('emails') })))));
+    /* ---------- البث ---------- */
+    if (page === 'live')
+        return (React.createElement(Page, { t: "\u0627\u0644\u0628\u062B \u0627\u0644\u0645\u0628\u0627\u0634\u0631", back: back, right: live && React.createElement("span", { className: "tag r" }, "\u25CF \u0645\u0628\u0627\u0634\u0631") }, !cid ? noCls : React.createElement("div", { className: "grid2" },
+            React.createElement("div", null,
+                React.createElement("div", { className: "stage" },
+                    React.createElement("video", { ref: mev, muted: true, autoPlay: true, playsInline: true }),
+                    !live && React.createElement("div", { className: "ph" },
+                        React.createElement("div", null,
+                            React.createElement("span", { className: "em" }, "\uD83C\uDF99"),
+                            React.createElement("b", null, "\u062C\u0627\u0647\u0632 \u0644\u0644\u0628\u062F\u0621"),
+                            "\u0627\u0643\u062A\u0628 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u062B\u0645 \u0627\u0636\u063A\u0637 \u0627\u0628\u062F\u0623")),
+                    live && React.createElement("div", { className: "ov" },
+                        React.createElement("span", { className: "chip live" }, "\u25CF \u0645\u0628\u0627\u0634\u0631"),
+                        React.createElement("span", { className: "chip" },
+                            "\uD83D\uDC65 ",
+                            connected,
+                            " / ",
+                            roster.length))),
+                !live ? React.createElement("div", { className: "c" },
+                    React.createElement("h3", null, "\uD83D\uDE80 \u0628\u062F\u0621 \u0645\u062D\u0627\u0636\u0631\u0629 \u062C\u062F\u064A\u062F\u0629"),
+                    React.createElement("input", { placeholder: "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)", value: ttl, onChange: e => setTtl(e.target.value) }),
+                    React.createElement("label", { className: "sw" },
+                        React.createElement("input", { type: "checkbox", checked: hp, onChange: e => setHp(e.target.checked) }),
+                        React.createElement("div", null,
+                            React.createElement("b", null, "\uD83C\uDFA7 \u0648\u0636\u0639 \u0627\u0644\u0633\u0645\u0627\u0639\u0627\u062A (\u0635\u0648\u062A \u062B\u0627\u0628\u062A)"),
+                            React.createElement("div", { className: "mu" }, "\u064A\u0645\u0646\u0639 \u0627\u0646\u0642\u0637\u0627\u0639 \u0635\u0648\u062A\u0643 \u0639\u0646\u062F\u0645\u0627 \u064A\u062A\u062D\u062F\u062B \u0637\u0627\u0644\u0628. \u0636\u0639 \u0633\u0645\u0627\u0639\u0629 \u0641\u064A \u0623\u0630\u0646\u0643 \u0644\u062A\u062C\u0646\u0628 \u0627\u0644\u0635\u062F\u0649."))),
+                    React.createElement("button", { className: "btn w", style: { marginTop: 14 }, disabled: ending, onClick: start }, "\u25B6 \u0627\u0628\u062F\u0623 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629"))
+                    : React.createElement("div", { className: "ctl" },
+                        React.createElement("button", { className: 'btn ' + (micOn ? 's' : 'd'), onClick: togMic }, micOn ? '🎤 الميكروفون' : '🔇 مكتوم'),
+                        React.createElement("button", { className: 'btn ' + (camOn ? 's' : 'd'), onClick: togCam }, camOn ? '📷 الكاميرا' : '🚫 مغلقة'),
+                        React.createElement("button", { className: 'btn ' + (sharing ? 'ok' : 's'), onClick: share }, sharing ? '⏹ إيقاف المشاركة' : '🖥 مشاركة الشاشة'),
+                        React.createElement("button", { className: "btn d", disabled: ending, onClick: stop }, ending ? 'جارٍ الإنهاء...' : '⏻ إنهاء المحاضرة')),
+                live && React.createElement("div", { className: "c" },
+                    React.createElement("h3", null, "\uD83D\uDCAC \u062F\u0631\u062F\u0634\u0629 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629"),
+                    React.createElement("div", { className: "chat", ref: chRef }, chat ? Object.values(chat).map((x, i) => React.createElement("div", { key: i, className: 'm ' + (x.id === 'T' ? 't me' : '') },
+                        React.createElement("b", null, x.n),
+                        x.m,
+                        React.createElement("small", null, tm(x.t)))) : React.createElement(Empty, { ic: "\uD83D\uDC4B", t: "\u0644\u0627 \u0631\u0633\u0627\u0626\u0644 \u0628\u0639\u062F" })),
+                    React.createElement("div", { className: "row" },
+                        React.createElement("input", { placeholder: "\u0627\u0643\u062A\u0628 \u0631\u0633\u0627\u0644\u0629 \u0644\u0644\u0637\u0644\u0627\u0628", value: cm, onChange: e => setCm(e.target.value), onKeyDown: e => e.key === 'Enter' && say() }),
+                        React.createElement("button", { className: "btn", onClick: say }, "\u0625\u0631\u0633\u0627\u0644")))),
+            React.createElement("div", null,
+                React.createElement("div", { className: "c" },
+                    React.createElement("h3", null,
+                        "\uD83D\uDC65 \u0627\u0644\u0637\u0644\u0627\u0628 (",
+                        connected,
+                        "/",
+                        roster.length,
+                        ")"),
+                    roster.map(s => {
+                        const p = peers[s.id], on = p && p.l > 0, h = hands[s.id], tk = talk[s.id], kd = kicked[s.id];
+                        return React.createElement("div", { className: "i", key: s.id },
+                            React.createElement("div", { className: "who" },
+                                React.createElement("span", { className: "dot2" }, s.name.trim()[0]),
+                                React.createElement("div", { style: { minWidth: 0 } },
+                                    React.createElement("b", null,
+                                        s.name,
+                                        h && ' ✋'),
+                                    kd ? React.createElement("span", { className: "tag r" }, "\u0645\u0637\u0631\u0648\u062F") : on ? React.createElement("span", null,
+                                        React.createElement(Bars, { l: p.l, text: true }),
+                                        p.rtt != null && React.createElement("span", { className: "mu", dir: "ltr" },
+                                            " ",
+                                            p.rtt,
+                                            "ms")) : React.createElement("span", { className: "mu" }, live ? 'غير متصل' : '—'))),
+                            live && React.createElement("div", { className: "row", style: { gap: 6, flexWrap: 'nowrap' } }, kd ? React.createElement("button", { className: "btn s sm", onClick: () => unkick(s.id) }, "\u0633\u0645\u0627\u062D") : React.createElement(React.Fragment, null,
+                                on && h && (tk ? React.createElement("button", { className: "btn d sm", onClick: () => mic(s.id, 0) }, "\u0625\u064A\u0642\u0627\u0641") : React.createElement("button", { className: "btn ok sm", onClick: () => mic(s.id, 1) }, "\uD83C\uDFA4 \u0627\u0633\u0645\u062D")),
+                                on && React.createElement("button", { className: "btn s sm", title: "\u0637\u0631\u062F", onClick: () => kick(s.id, s.name) }, "\u0637\u0631\u062F"))));
+                    }),
+                    !roster.length && React.createElement(Empty, { ic: "\uD83D\uDC65", t: "\u0644\u0627 \u064A\u0648\u062C\u062F \u0637\u0644\u0627\u0628 \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0635\u0641" }))))));
+    /* ---------- الحضور ---------- */
+    if (page === 'att') {
+        const ks = Object.keys(logs).sort().reverse();
+        return (React.createElement(Page, { t: "\u0627\u0644\u062D\u0636\u0648\u0631", back: back }, !cid ? noCls : React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "c" },
+                React.createElement("h3", null, "\uD83D\uDDD3 \u0627\u062E\u062A\u0631 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629"),
+                React.createElement("select", { value: attSid, onChange: e => setAttSid(e.target.value) }, ks.map(k => React.createElement("option", { key: k, value: k },
+                    logs[k].title,
+                    " \u2014 ",
+                    dt(logs[k].t),
+                    " ",
+                    tm(logs[k].t)))),
+                !ks.length && React.createElement(Empty, { ic: "\uD83D\uDDD3", t: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u062D\u0627\u0636\u0631\u0627\u062A \u0645\u0633\u062C\u0644\u0629 \u0628\u0639\u062F" })),
+            attSid && logs[attSid] && React.createElement(React.Fragment, null,
+                React.createElement("div", { className: "top3" },
+                    React.createElement("small", null, "\u0627\u0644\u062D\u0627\u0636\u0631\u0648\u0646"),
+                    React.createElement("div", { className: "big" },
+                        roster.filter(s => att[s.id]).length,
+                        " / ",
+                        roster.length),
+                    React.createElement("small", null, logs[attSid].title)),
+                React.createElement("div", { className: "c" },
+                    React.createElement("h3", null, "\u2705 \u0627\u0644\u062D\u0636\u0648\u0631 \u0648\u0627\u0644\u063A\u064A\u0627\u0628"),
+                    roster.map(s => {
+                        const a = att[s.id];
+                        return React.createElement("div", { className: "i", key: s.id },
+                            React.createElement("div", { className: "who" },
+                                React.createElement("span", { className: "dot2" }, s.name.trim()[0]),
+                                React.createElement("b", null, s.name)),
+                            a ? React.createElement("span", { className: "tag g" },
+                                tm(a.t),
+                                " \u2192 ",
+                                tm(a.e),
+                                " \u00B7 ",
+                                Math.max(1, Math.round((a.e - a.t) / 6e4)),
+                                " \u062F") : React.createElement("span", { className: "tag r" }, "\u063A\u0627\u0626\u0628"));
+                    }))))));
+    }
+    /* ---------- المسجلة ---------- */
+    if (page === 'rec')
+        return (React.createElement(Page, { t: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0627\u062A \u0627\u0644\u0645\u0633\u062C\u0644\u0629", back: back }, !cid ? noCls : React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "c" },
+                React.createElement("h3", null, "\u2795 \u0625\u0636\u0627\u0641\u0629 \u0645\u062D\u0627\u0636\u0631\u0629 \u0645\u0633\u062C\u0644\u0629"),
+                React.createElement("p", { className: "mu" }, "\u0633\u062C\u0651\u0644 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0628\u0623\u064A \u0628\u0631\u0646\u0627\u0645\u062C\u060C \u0627\u0631\u0641\u0639\u0647\u0627 \u0639\u0644\u0649 \u064A\u0648\u062A\u064A\u0648\u0628\u060C \u062B\u0645 \u0627\u0644\u0635\u0642 \u0627\u0644\u0631\u0627\u0628\u0637 \u0647\u0646\u0627."),
+                React.createElement("input", { placeholder: "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629", value: lt, onChange: e => setLt(e.target.value) }),
+                React.createElement("input", { dir: "ltr", placeholder: "https://youtu.be/...", value: lu, onChange: e => setLu(e.target.value) }),
+                React.createElement("button", { className: "btn w", style: { marginTop: 12 }, onClick: addLec }, "\u0625\u0636\u0627\u0641\u0629 \u0644\u0644\u0637\u0644\u0627\u0628")),
+            React.createElement("div", { className: "c" },
+                React.createElement("h3", null,
+                    "\uD83C\uDF9E \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0627\u062A (",
+                    L.length,
+                    ")"),
+                L.map(x => React.createElement("div", { className: "i", key: x.k },
+                    React.createElement("div", { className: "sp" },
+                        React.createElement("b", null, x.title),
+                        React.createElement("div", { className: "mu" }, dt(x.t))),
+                    React.createElement("div", { className: "row", style: { gap: 6 } },
+                        React.createElement("a", { className: "btn s sm", style: { textDecoration: 'none' }, href: x.yt ? `https://youtu.be/${x.yt}` : x.url, target: "_blank", rel: "noopener" }, "\u0645\u0634\u0627\u0647\u062F\u0629"),
+                        React.createElement("button", { className: "btn d sm", onClick: () => delLec(x.k) }, "\u062D\u0630\u0641")))),
+                !L.length && React.createElement(Empty, { ic: "\uD83C\uDF9E", t: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u062D\u0627\u0636\u0631\u0627\u062A \u0644\u0647\u0630\u0627 \u0627\u0644\u0635\u0641 \u0628\u0639\u062F" })))));
+    /* ---------- الملفات ---------- */
+    if (page === 'files')
+        return (React.createElement(Page, { t: "\u0627\u0644\u0645\u0644\u0641\u0627\u062A", back: back }, !cid ? noCls : React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "c" },
+                React.createElement("h3", null, "\u2B06\uFE0F \u0631\u0641\u0639 \u0645\u0644\u0641 \u0644\u0644\u0635\u0641"),
+                React.createElement("p", { className: "mu" }, "PDF \u0623\u0648 \u0635\u0648\u0631 \u0623\u0648 \u0641\u064A\u062F\u064A\u0648\u060C \u062D\u062A\u0649 200 \u0645\u064A\u062C\u0627\u0628\u0627\u064A\u062A."),
+                React.createElement("input", { type: "file", ref: fl, accept: ".pdf,image/*,video/*" }),
+                React.createElement("div", { className: "row", style: { marginTop: 12 } },
+                    React.createElement("button", { className: "btn", onClick: upl }, "\u0631\u0641\u0639 \u0644\u0644\u0635\u0641"),
+                    React.createElement("span", { className: "mu" }, up))),
+            React.createElement("div", { className: "c" },
+                React.createElement("h3", null, "\uD83D\uDCC1 \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0635\u0641"),
+                Object.keys(files || {}).map(k => { const x = files[k]; return React.createElement("div", { className: "i", key: k },
+                    React.createElement("div", { className: "who" },
+                        React.createElement("span", { className: "dot2" }, x.type.startsWith('image') ? '🖼' : x.type.startsWith('video') ? '🎞' : '📄'),
+                        React.createElement("a", { href: x.url, target: "_blank", rel: "noopener", style: { color: 'inherit', fontWeight: 700 } }, x.name)),
+                    React.createElement("button", { className: "btn d sm", onClick: () => delF(k, x.p) }, "\u062D\u0630\u0641")); }),
+                !files && React.createElement(Empty, { ic: "\uD83D\uDCC1", t: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0644\u0641\u0627\u062A" })))));
+    /* ---------- الاختبارات ---------- */
+    if (page === 'quiz')
+        return (React.createElement(Page, { t: "\u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A", back: back }, !cid ? noCls : React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "c" },
+                React.createElement("h3", null, "\u2795 \u0627\u062E\u062A\u0628\u0627\u0631 \u062C\u062F\u064A\u062F"),
+                React.createElement("input", { placeholder: "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631", value: qt, onChange: e => setQt(e.target.value) }),
+                React.createElement("textarea", { rows: "9", value: qb, onChange: e => setQb(e.target.value), placeholder: 'اكتب كل سؤال في سطر، ثم خياراته في الأسطر التالية، وضع * قبل الإجابة الصحيحة. افصل بين الأسئلة بسطر فارغ.\n\nما عاصمة مصر؟\n*القاهرة\nالإسكندرية\nأسوان' }),
+                React.createElement("button", { className: "btn w", style: { marginTop: 12 }, onClick: addQ }, "\u062D\u0641\u0638 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631 \u0644\u0644\u0635\u0641")),
+            React.createElement("div", { className: "c" },
+                React.createElement("h3", null,
+                    "\uD83D\uDCDD \u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A \u0627\u0644\u0635\u0641 (",
+                    qkeys.length,
+                    ")"),
+                qkeys.slice().reverse().map(k => React.createElement("div", { className: "i", key: k },
+                    React.createElement("div", { className: "sp" },
+                        React.createElement("b", null, quizzes[k].title),
+                        React.createElement("div", { className: "mu" },
+                            quizzes[k].qs.length,
+                            " \u0623\u0633\u0626\u0644\u0629 \u00B7 \u0623\u062C\u0627\u0628 ",
+                            roster.filter(s => res(k, s.id)).length,
+                            " \u0645\u0646 ",
+                            roster.length)),
+                    React.createElement("button", { className: "btn d sm", onClick: () => delQ(k) }, "\u062D\u0630\u0641"))),
+                !qkeys.length && React.createElement(Empty, { ic: "\uD83D\uDCDD", t: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A" })))));
+    /* ---------- الدرجات ---------- */
+    if (page === 'grades')
+        return (React.createElement(Page, { t: "\u0627\u0644\u062F\u0631\u062C\u0627\u062A \u0648\u0627\u0644\u062A\u0631\u062A\u064A\u0628", back: back, right: React.createElement("button", { className: "btn s sm", onClick: csv }, "\u2B07 Excel") }, !cid ? noCls : React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "c" },
+                React.createElement("h3", null, "\uD83C\uDFC6 \u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0637\u0644\u0627\u0628"),
+                table.map((r, i) => React.createElement("div", { className: "rk", key: r.s.id },
+                    React.createElement("div", { className: "n" }, ['🥇', '🥈', '🥉'][i] || i + 1),
+                    React.createElement("div", { className: "bd" },
+                        React.createElement("div", { className: "row", style: { justifyContent: 'space-between' } },
+                            React.createElement("b", null, r.s.name),
+                            React.createElement("b", null,
+                                r.pct,
+                                "%")),
+                        React.createElement("div", { className: 'prog ' + (r.pct >= 60 ? 'gn' : 'rd') },
+                            React.createElement("i", { style: { width: r.pct + '%' } })),
+                        React.createElement("div", { className: "mu" },
+                            "\u062D\u0644\u0651 ",
+                            r.dn,
+                            " \u0645\u0646 ",
+                            qkeys.length)))),
+                !table.length && React.createElement(Empty, { ic: "\uD83C\uDFC6", t: "\u0644\u0627 \u064A\u0648\u062C\u062F \u0637\u0644\u0627\u0628" })),
+            qkeys.length > 0 && React.createElement("div", { className: "c" },
+                React.createElement("h3", null, "\uD83D\uDCCA \u062C\u062F\u0648\u0644 \u0627\u0644\u062F\u0631\u062C\u0627\u062A"),
+                React.createElement("div", { className: "scroll" },
+                    React.createElement("table", null,
+                        React.createElement("thead", null,
+                            React.createElement("tr", null,
+                                React.createElement("th", null, "\u0627\u0644\u0637\u0627\u0644\u0628"),
+                                qkeys.map(k => React.createElement("th", { key: k }, quizzes[k].title)),
+                                React.createElement("th", null, "\u0627\u0644\u0645\u062A\u0648\u0633\u0637"),
+                                React.createElement("th", null, "\u0627\u0644\u062A\u0631\u062A\u064A\u0628"))),
+                        React.createElement("tbody", null, table.map(r => React.createElement("tr", { key: r.s.id },
+                            React.createElement("td", null, r.s.name),
+                            qkeys.map(k => { const x = res(k, r.s.id); return React.createElement("td", { key: k }, x ? x.s + '/' + x.n : '—'); }),
+                            React.createElement("td", null,
+                                React.createElement("b", null,
+                                    r.pct,
+                                    "%")),
+                            React.createElement("td", null, rankOf(r.s.id)))))))))));
+    /* ---------- تحليل الأخطاء ---------- */
+    if (page === 'errors') {
+        const k = eq && quizzes[eq] ? eq : qkeys[qkeys.length - 1], Q = k && quizzes[k];
+        const rs = Q ? roster.filter(s => res(k, s.id) && res(k, s.id).a) : [];
+        const stats = Q ? Q.qs.map((x, i) => {
+            const w = rs.filter(s => res(k, s.id).a[i] !== x.a), cnt = x.o.map((_, j) => rs.filter(s => res(k, s.id).a[i] === j).length);
+            let top = -1, tc = 0;
+            cnt.forEach((c, j) => { if (j !== x.a && c > tc) {
+                tc = c;
+                top = j;
+            } });
+            return { x, i, w, pct: rs.length ? Math.round(100 * w.length / rs.length) : 0, top, tc };
+        }).sort((a, b) => b.pct - a.pct) : [];
+        return (React.createElement(Page, { t: "\u062A\u062D\u0644\u064A\u0644 \u0627\u0644\u0623\u062E\u0637\u0627\u0621", back: back }, !cid ? noCls : !qkeys.length ? React.createElement("div", { className: "c" },
+            React.createElement(Empty, { ic: "\uD83C\uDFAF", t: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A \u0628\u0639\u062F" })) : React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "c" },
+                React.createElement("h3", null, "\uD83C\uDFAF \u0627\u062E\u062A\u0631 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631"),
+                React.createElement("select", { value: k, onChange: e => setEq(e.target.value) }, qkeys.slice().reverse().map(x => React.createElement("option", { key: x, value: x }, quizzes[x].title))),
+                React.createElement("p", { className: "mu", style: { marginTop: 8 } },
+                    rs.length,
+                    " \u0637\u0627\u0644\u0628 \u0623\u062C\u0627\u0628. \u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0645\u0631\u062A\u0628\u0629 \u0645\u0646 \u0627\u0644\u0623\u0643\u062B\u0631 \u062E\u0637\u0623\u064B.")),
+            stats.map(z => React.createElement("div", { className: "c", key: z.i },
+                React.createElement("b", null,
+                    z.i + 1,
+                    ". ",
+                    z.x.q),
+                React.createElement("div", { className: "row", style: { justifyContent: 'space-between', marginTop: 8 } },
+                    React.createElement("span", { className: "mu" },
+                        "\u0623\u062E\u0637\u0623 ",
+                        z.w.length,
+                        " \u0645\u0646 ",
+                        rs.length),
+                    React.createElement("b", { style: { color: z.pct >= 50 ? 'var(--r)' : 'var(--ink)' } },
+                        z.pct,
+                        "%")),
+                React.createElement("div", { className: "prog rd" },
+                    React.createElement("i", { style: { width: z.pct + '%' } })),
+                React.createElement("div", { className: "ans" },
+                    React.createElement("div", { className: "r" },
+                        "\u2713 \u0627\u0644\u0635\u062D\u064A\u062D\u0629: ",
+                        z.x.o[z.x.a]),
+                    z.top >= 0 && z.tc > 0 && React.createElement("div", { className: "w" },
+                        "\u0627\u0644\u0623\u0643\u062B\u0631 \u0627\u062E\u062A\u064A\u0627\u0631\u0627\u064B \u062E\u0637\u0623\u064B: ",
+                        z.x.o[z.top],
+                        " (",
+                        z.tc,
+                        ")")),
+                z.w.length > 0 && React.createElement("div", { className: "row", style: { marginTop: 10, gap: 6 } }, z.w.map(s => React.createElement("span", { className: "tag r", key: s.id }, s.name))))),
+            !rs.length && React.createElement("div", { className: "c" },
+                React.createElement(Empty, { ic: "\uD83C\uDFAF", t: "\u0644\u0645 \u064A\u062C\u0628 \u0623\u062D\u062F \u0628\u0639\u062F\u060C \u0623\u0648 \u0623\u0646 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631 \u0642\u062F\u064A\u0645 \u0628\u0644\u0627 \u062A\u0641\u0627\u0635\u064A\u0644" })))));
+    }
+    /* ---------- الإيميلات ---------- */
+    return (React.createElement(Page, { t: "\u0625\u064A\u0645\u064A\u0644\u0627\u062A \u0627\u0644\u0635\u0641", back: back }, !cid ? noCls : React.createElement(React.Fragment, null,
+        React.createElement("div", { className: "top3" },
+            React.createElement("small", null, "\u0633\u062C\u0651\u0644\u0648\u0627 \u0628\u0631\u064A\u062F\u0647\u0645"),
+            React.createElement("div", { className: "big" },
+                roster.length - missingEm.length,
+                " / ",
+                roster.length),
+            React.createElement("small", null, "\u0627\u0646\u0633\u062E\u0647\u0627 \u0648\u0623\u0636\u0641\u0647\u0627 \u0644\u0645\u0634\u0627\u0631\u0643\u0629 \u0627\u0644\u0641\u064A\u062F\u064A\u0648")),
+        React.createElement("div", { className: "c" },
+            React.createElement("h3", null, "\uD83D\uDCCB \u0643\u0644 \u0627\u0644\u0625\u064A\u0645\u064A\u0644\u0627\u062A"),
+            React.createElement("p", { className: "mu" }, "\u0627\u0646\u0633\u062E\u0647\u0627 \u062B\u0645 \u0627\u0641\u062A\u062D \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0641\u064A \u064A\u0648\u062A\u064A\u0648\u0628 \u2190 \u0627\u0644\u0638\u0647\u0648\u0631 Private \u2190 \u0645\u0634\u0627\u0631\u0643\u0629 \u2190 \u0627\u0644\u0635\u0642 \u0627\u0644\u0625\u064A\u0645\u064A\u0644\u0627\u062A."),
+            React.createElement("textarea", { id: "emb", rows: "3", dir: "ltr", readOnly: true, value: emList() }),
+            React.createElement("button", { className: "btn w", style: { marginTop: 12 }, onClick: copyEm, disabled: !Object.keys(emails).length }, "\uD83D\uDCCB \u0646\u0633\u062E \u0643\u0644 \u0627\u0644\u0625\u064A\u0645\u064A\u0644\u0627\u062A")),
+        missingEm.length > 0 && React.createElement("div", { className: "c" },
+            React.createElement("h3", null,
+                "\u23F3 \u0644\u0645 \u064A\u0633\u062C\u0644\u0648\u0627 \u0628\u0639\u062F (",
+                missingEm.length,
+                ")"),
+            React.createElement("div", { className: "row", style: { gap: 6 } }, missingEm.map(s => React.createElement("span", { className: "tag o", key: s.id }, s.name)))),
+        React.createElement("div", { className: "c" },
+            React.createElement("h3", null, "\u2709\uFE0F \u0627\u0644\u0642\u0627\u0626\u0645\u0629"),
+            Object.keys(emails).map(k => React.createElement("div", { className: "i", key: k },
+                React.createElement("div", { className: "who" },
+                    React.createElement("span", { className: "dot2" }, emails[k].n.trim()[0]),
+                    React.createElement("b", null, emails[k].n)),
+                React.createElement("small", { className: "mu", dir: "ltr" }, emails[k].e))),
+            !Object.keys(emails).length && React.createElement(Empty, { ic: "\u2709\uFE0F", t: "\u0644\u0645 \u064A\u0633\u062C\u0644 \u0623\u062D\u062F \u0628\u0631\u064A\u062F\u0647 \u0628\u0639\u062F" })))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App, null));
+
+})();</script></body></html>

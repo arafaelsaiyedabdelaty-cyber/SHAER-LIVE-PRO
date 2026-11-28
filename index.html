@@ -1,0 +1,496 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="theme-color" content="#4338ca"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>الشاعر لايف - المدرس</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
+<style>:root{--bg:#f2f4fa;--card:#fff;--ink:#0f172a;--mu:#64748b;--ln:#e5e9f3;--p:#4f46e5;--p2:#7c3aed;--pl:#eef0ff;--g:#16a34a;--gl:#e8f7ee;--r:#e11d48;--rl:#fdecef;--o:#f59e0b;--ol:#fff4de;--b:#0ea5e9;--bl:#e5f5fd;--sh:0 1px 2px rgba(15,23,42,.05),0 10px 30px -14px rgba(15,23,42,.18)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.6;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:1rem}
+.hero{background:linear-gradient(135deg,#3730a3 0%,#5b21b6 100%);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 70px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.07);top:-140px;left:-90px}
+.hero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05);bottom:-100px;right:-40px}
+.hero .in{max-width:1000px;margin:auto;position:relative;z-index:1;display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:800;font-size:1.25rem;flex:none}
+.hero h1{font-size:1.15rem;font-weight:800;line-height:1.3}.hero small{opacity:.8;font-size:.82rem}
+.sp{flex:1;min-width:0}
+.ghost{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer}
+.hsel{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:12px;padding:8px 12px;font-weight:700;width:auto;margin:0;max-width:46%}
+.hsel option{color:#0f172a}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 48px}
+.up{margin-top:-46px;position:relative;z-index:2}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px;text-align:right;cursor:pointer;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:132px;position:relative;transition:transform .15s,border-color .15s;color:inherit}
+.tile:active{transform:scale(.97)}.tile:hover{border-color:#c4caf5}
+.ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:1.45rem;margin-bottom:4px}
+.c1{background:#fdecef}.c2{background:#eef0ff}.c3{background:#e5f5fd}.c4{background:#fff4de}.c5{background:#fdeaf6}.c6{background:#e8f7ee}.c7{background:#f1ecff}.c8{background:#e6f7f5}
+.tile b{font-size:1rem;font-weight:800}.tile small{color:var(--mu);font-size:.8rem;line-height:1.35}
+.pill{position:absolute;top:12px;left:12px;font-size:.7rem;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--rl);color:var(--r);display:flex;align-items:center;gap:5px}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--r);animation:pl 1.2s infinite}
+@keyframes pl{50%{opacity:.25}}
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--ln);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}
+.bar .in{max-width:1000px;margin:auto;display:flex;align-items:center;gap:10px}
+.back{width:40px;height:40px;border-radius:12px;border:1px solid var(--ln);background:#fff;font-size:1.15rem;cursor:pointer;flex:none}
+.bar h2{font-size:1.05rem;font-weight:800;flex:1}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:18px;box-shadow:var(--sh);margin-top:14px}
+.c h3{font-size:1rem;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.mu{color:var(--mu);font-size:.88rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row input,.row select{flex:1;margin:0;min-width:0}
+.i{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--ln)}.i:last-child{border:0;padding-bottom:0}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--ln);border-radius:12px;background:#fff;color:var(--ink);outline:0;margin-top:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--p);box-shadow:0 0 0 4px #4f46e51a}
+input[type=checkbox],input[type=radio]{width:auto;margin:0}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 8px 18px -10px #4f46e5;transition:opacity .15s}
+.btn:active{opacity:.85}.btn:disabled{opacity:.5;cursor:default}
+.btn.s{background:#fff;color:var(--ink);border:1.5px solid var(--ln);box-shadow:none}
+.btn.d{background:var(--r);box-shadow:0 8px 18px -10px var(--r)}.btn.ok{background:var(--g);box-shadow:0 8px 18px -10px var(--g)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}.btn.w{width:100%}
+.alert{padding:12px 14px;border-radius:14px;background:var(--ol);color:#92580a;font-weight:600;font-size:.9rem;margin-top:12px}
+.alert.ok{background:var(--gl);color:#146c34}.alert.er{background:var(--rl);color:#a3122f}.alert.in{background:var(--pl);color:#3b32b3}
+.ban{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #f9c3cd;border-radius:20px;padding:14px 16px;box-shadow:var(--sh);margin-bottom:14px}
+.ban .dot{width:12px;height:12px;border-radius:50%;background:var(--r);animation:pl 1.2s infinite;flex:none}
+.stage{position:relative;aspect-ratio:16/9;background:#0b1020;border-radius:20px;overflow:hidden;box-shadow:var(--sh);margin-top:14px}
+.stage video,.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#0b1020}
+.stage .ph{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;text-align:center;padding:20px;font-size:.95rem;z-index:1}
+.stage .ph b{color:#fff;display:block;font-size:1.05rem}.stage .ph .em{font-size:2.6rem}
+.ov{position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:3}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(15,23,42,.68);color:#fff;border-radius:99px;padding:4px 11px;font-size:.78rem;font-weight:700;backdrop-filter:blur(6px)}
+.chip.live{background:var(--r)}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:16px}.bars i{width:4px;border-radius:2px;background:#cbd5e1}.bars small{margin-inline-start:6px;font-size:.78rem;font-weight:700}
+.l4 i.on,.l3 i.on{background:#22c55e}.l2 i.on{background:#f59e0b}.l1 i.on{background:#ef4444}
+.light .bars i{background:#dfe4ee}
+.grid2{display:grid;gap:0 14px;grid-template-columns:1fr}
+@media(min-width:900px){.grid2{grid-template-columns:1.55fr 1fr;align-items:start}}
+.chat{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px;margin-bottom:6px}
+.m{max-width:86%;padding:8px 12px;border-radius:14px 14px 14px 4px;background:#f1f3f9;align-self:flex-start;font-size:.92rem;word-break:break-word}
+.m b{display:block;font-size:.72rem;color:var(--mu)}.m small{display:block;font-size:.68rem;color:var(--mu);opacity:.8}
+.m.me{align-self:flex-end;background:var(--pl);border-radius:14px 14px 4px 14px}.m.t{background:var(--ol)}
+.empty{text-align:center;color:var(--mu);padding:26px 10px;font-size:.92rem}.empty .em{font-size:2.2rem;display:block;margin-bottom:6px}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.dot2{width:36px;height:36px;border-radius:11px;background:var(--pl);color:var(--p);display:grid;place-items:center;font-weight:800;flex:none}
+.who b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--pl);color:var(--p)}
+.tag.g{background:var(--gl);color:var(--g)}.tag.r{background:var(--rl);color:var(--r)}.tag.o{background:var(--ol);color:#b45309}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ctl .btn{flex:1;min-width:104px}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--ln);border-radius:14px;margin-top:12px;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--p)}
+.q{padding:14px 0;border-bottom:1px solid var(--ln)}.q:last-of-type{border:0}
+.q>b{display:block;margin-bottom:8px}
+.opt{display:block;padding:11px 14px;border:1.5px solid var(--ln);border-radius:12px;margin-top:8px;cursor:pointer;transition:.12s}
+.opt.on{border-color:var(--p);background:var(--pl);font-weight:700}.opt input{display:none}
+.prog{height:8px;border-radius:9px;background:var(--ln);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:linear-gradient(90deg,#4f46e5,#7c3aed);border-radius:9px;transition:width .25s}
+.prog.rd i{background:linear-gradient(90deg,#f43f5e,#e11d48)}.prog.gn i{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.score{width:128px;height:128px;border-radius:50%;margin:8px auto 14px;display:grid;place-items:center;font-size:2rem;font-weight:800;color:var(--p);background:conic-gradient(var(--p) var(--v),#e8ebf6 0)}
+.score span{width:104px;height:104px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.ans{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ans div{padding:6px 12px;border-radius:10px;font-size:.88rem;font-weight:600}
+.ans .w{background:var(--rl);color:#a3122f}.ans .r{background:var(--gl);color:#146c34}
+.top3{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:20px;padding:20px;text-align:center;margin-top:14px;box-shadow:var(--sh)}
+.top3 .big{font-size:2.6rem;font-weight:800;line-height:1.2}.top3 small{opacity:.85}
+.rk{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px}.rk.me{background:var(--pl)}
+.rk .n{width:34px;text-align:center;font-weight:800;color:var(--mu)}.rk .bd{flex:1;min-width:0}
+.scroll{overflow:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{padding:10px 12px;border-bottom:1px solid var(--ln);text-align:center;white-space:nowrap}
+th{background:#f7f8fc;color:var(--mu);font-weight:700;position:sticky;top:0}td:first-child,th:first-child{text-align:right;position:sticky;right:0;background:#fff;font-weight:700}th:first-child{background:#f7f8fc}
+textarea{resize:vertical;line-height:1.6}
+.login{max-width:420px;margin:-44px auto 0;position:relative;z-index:2;padding:0 16px}
+.login .c{text-align:center;padding:24px}.login .lg{font-size:2.4rem;margin-bottom:4px}
+.lbl{font-size:.8rem;font-weight:700;color:var(--mu);margin-top:12px;display:block}
+#rd{margin-top:10px;border-radius:14px;overflow:hidden}
+@media(max-width:480px){.hsel{max-width:42%;font-size:.85rem}}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script><link rel="manifest" href="manifest-teacher.json"><link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-teacher-192.png"><link rel="apple-touch-icon" href="icon-teacher-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="لايف المدرس"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+(function(){
+  let ev,b;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  function bar(txt,fn){if(standalone||b)return;b=document.createElement('button');b.textContent=txt;
+    b.style.cssText='position:fixed;z-index:60;inset-inline:14px;bottom:calc(env(safe-area-inset-bottom) + 84px);max-width:420px;margin:auto;padding:12px 16px;border:0;border-radius:14px;font:700 .95rem Cairo,sans-serif;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed);box-shadow:0 12px 30px -10px rgba(79,70,229,.6);cursor:pointer';
+    b.onclick=()=>{fn&&fn();b.remove();b=null};document.body.appendChild(b);setTimeout(()=>b&&b.remove(),20000)}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;bar('⬇ ثبّت التطبيق على جهازك',()=>ev.prompt())});
+  addEventListener('appinstalled',()=>{b&&b.remove()});
+  if(ios&&!standalone)addEventListener('load',()=>setTimeout(()=>bar('للتثبيت: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية"'),2500));
+})();
+</script></head><body><div id="root"></div><script>
+/* ===== مساعد الكاميرا والمايك: يفحص السبب الحقيقي ويشرحه بالعربي ===== */
+window.mediaErr=function(e){var n=e&&e.name,m=(e&&e.message)||'';
+ if(m==='INSECURE')return 'المتصفح يمنع الكاميرا والمايك لأن الصفحة ليست على HTTPS. افتح الرابط الذي يبدأ بـ https:// (ارفع الملف على Firebase Hosting أو Netlify أو GitHub Pages). الفتح من ملف على الهاتف أو من http:// لن يعمل.';
+ if(m==='NOAPI')return 'هذا المتصفح لا يدعم الكاميرا/المايك، غالباً لأنك داخل متصفح تطبيق (واتساب/فيسبوك/تيليجرام). افتح الرابط من Chrome (أندرويد) أو Safari (آيفون).';
+ if(m==='IFRAME')return 'الصفحة مفتوحة داخل إطار (iframe/Google Sites/Apps Script) والمتصفح يمنع الصلاحيات هناك. افتح الرابط مباشرةً في تبويب مستقل.';
+ if(n==='NotAllowedError'||n==='SecurityError'||n==='PermissionDeniedError')return 'تم رفض الإذن. اضغط على 🔒 بجوار الرابط ← الأذونات ← اختر «سماح» للكاميرا والميكروفون ثم أعد تحميل الصفحة. وإن لم تظهر: إعدادات الهاتف ← التطبيقات ← Chrome ← الأذونات.';
+ if(n==='NotFoundError'||n==='DevicesNotFoundError')return 'لم يتم العثور على كاميرا أو ميكروفون في الجهاز.';
+ if(n==='NotReadableError'||n==='TrackStartError')return 'الكاميرا/الميكروفون مشغولان بتطبيق آخر. أغلق التطبيقات الأخرى وحاول مجدداً.';
+ return 'تعذر تشغيل الكاميرا/الميكروفون ('+(n||m)+').'};
+window.getMedia=async function(c){
+ if(!window.isSecureContext)throw new Error('INSECURE');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error(window.top!==window?'IFRAME':'NOAPI');
+ try{return await navigator.mediaDevices.getUserMedia(c)}
+ catch(e){
+  if(e&&e.name==='OverconstrainedError')return await navigator.mediaDevices.getUserMedia({video:!!c.video,audio:!!c.audio});
+  if(e&&e.name==='NotAllowedError'&&window.top!==window)throw new Error('IFRAME');
+  throw e}};
+/* منع قفل الشاشة أثناء البث/المشاهدة على الموبايل */
+window.keepAwake=async function(on){window._wlw=on;try{if(!on){window._wl&&window._wl.release();window._wl=null;return}if('wakeLock' in navigator)window._wl=await navigator.wakeLock.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&window._wlw)window.keepAwake(true)});
+</script>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+firebase.initializeApp({apiKey:"AIzaSyBrhm4566518XQ5ieWw1W9w55cZatVk4Y4",authDomain:"data-a7ab2.firebaseapp.com",databaseURL:"https://data-a7ab2-default-rtdb.firebaseio.com",projectId:"data-a7ab2",storageBucket:"data-a7ab2.firebasestorage.app",appId:"1:302828182285:web:c5a7206640de4f714b6e44"});
+const D=firebase.database(),S=firebase.storage();
+/* اختياري: خادم TURN مجاني (metered.ca/tools/openrelay). اتركهما فارغين إن لم تحتجه */
+const TURN_APP='',TURN_KEY='';
+let ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:global.stun.twilio.com:3478']},
+ /* خادم TURN عام مجاني للتجربة فقط (يحل مشكلة شبكات الموبايل). الأفضل استبداله بمفتاحك الخاص من metered.ca */
+ {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
+async function loadIce(){if(!TURN_APP||!TURN_KEY)return;try{const r=await fetch(`https://${TURN_APP}.metered.live/api/v1/turn/credentials?apiKey=${TURN_KEY}`);const l=await r.json();if(Array.isArray(l))ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},...l]}}catch(e){}}
+const arr=x=>x?Object.values(x):[];
+const tm=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+const dt=t=>new Date(t).toLocaleDateString('ar-EG');
+function useVal(path,q){
+  const[v,setV]=useState(null);
+  useEffect(()=>{
+    if(!path){setV(null);return}
+    const r=q?q(D.ref(path)):D.ref(path),f=s=>setV(s.val());
+    r.on('value',f);return()=>r.off('value',f);
+  },[path]);
+  return v;
+}
+function parseQ(t){return t.trim().split(/\n\s*\n/).map(b=>{const l=b.split('\n').map(x=>x.trim()).filter(Boolean),o=l.slice(1);
+  return{q:l[0],o:o.map(x=>x.replace(/^\*\s*/,'')),a:o.findIndex(x=>x[0]==='*')}}).filter(x=>x.o.length>1&&x.a>=0)}
+function ytId(u){u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/)||u.match(/^([\w-]{11})$/);return m&&m[1]}
+const lvl=(rtt,loss,st)=>{if(st!=='connected')return 0;if(rtt==null)rtt=200;return rtt<150&&loss<.02?4:rtt<300&&loss<.05?3:rtt<600&&loss<.12?2:1};
+const SIG=['غير متصل','ضعيف جداً','ضعيف','جيد','ممتاز'];
+function Bars({l,text}){return <span className={'bars l'+l}>{[6,9,12,16].map((h,i)=><i key={i} className={i<l?'on':''} style={{height:h}}/>)}{text&&<small>{SIG[l]}</small>}</span>}
+function Tile({ic,c,t,s,onClick,pill}){return <button className="tile" onClick={onClick}>{pill&&<span className="pill">{pill}</span>}<span className={'ic '+c}>{ic}</span><b>{t}</b><small>{s}</small></button>}
+function Page({t,back,children,right}){return <><div className="bar"><div className="in"><button className="back" onClick={back}>→</button><h2>{t}</h2>{right}</div></div><div className="wrap">{children}</div></>}
+function Empty({ic,t}){return <div className="empty"><span className="em">{ic||'📭'}</span>{t}</div>}
+
+function App(){
+  const[ok,setOk]=useState(false),[pw,setPw]=useState(''),[bad,setBad]=useState(false),[core,setCore]=useState({classes:[],students:[]});
+  const[cid,setCid]=useState(localStorage.tcid||''),[page,setPage]=useState('home');
+  const[live,setLive]=useState(false),[ending,setEnding]=useState(false),[ttl,setTtl]=useState(''),[sid,setSid]=useState(''),[cm,setCm]=useState('');
+  const[sharing,setSharing]=useState(false),[micOn,setMicOn]=useState(true),[camOn,setCamOn]=useState(true),[hp,setHp]=useState(true),[peers,setPeers]=useState({});
+  const[lt,setLt]=useState(''),[lu,setLu]=useState(''),[qt,setQt]=useState(''),[qb,setQb]=useState(''),[up,setUp]=useState(''),[attSid,setAttSid]=useState(''),[eq,setEq]=useState('');
+  const R=useRef({pcs:{},auds:{},kk:{},att:{}}).current,mev=useRef(),chRef=useRef(),fl=useRef();
+  const lecs=useVal(cid&&'live/lectures/'+cid),files=useVal(cid&&'live/files/'+cid),quizzes=useVal(cid&&'live/quizzes/'+cid)||{};
+  const emails=useVal(cid&&'live/emails/'+cid)||{},results=useVal(ok&&'live/results')||{},logs=useVal(cid&&'live/logs/'+cid)||{},att=useVal(attSid&&'live/att/'+attSid)||{};
+  const chat=useVal(cid&&sid&&`live/chat/${cid}/${sid}`,r=>r.limitToLast(100));
+  const hands=useVal(cid&&'live/hands/'+cid)||{},talk=useVal(cid&&'live/talk/'+cid)||{},kicked=useVal(cid&&sid&&`live/kicked/${cid}/${sid}`)||{};
+  R.talk=talk;
+  useEffect(()=>{Object.keys(R.auds).forEach(k=>R.auds[k].muted=!talk[k])},[talk]);
+  useEffect(()=>{Object.keys(kicked).forEach(k=>R.kk[k]=1)},[kicked]);
+  useEffect(()=>{if(chRef.current)chRef.current.scrollTop=1e9},[chat]);
+  useEffect(()=>{localStorage.tcid=cid},[cid]);
+  useEffect(()=>{if(live&&page==='live'&&mev.current&&R.curV)mev.current.srcObject=new MediaStream([R.curV])},[page,live,sharing]);
+  useEffect(()=>{if(page==='att'&&!attSid){const k=Object.keys(logs).sort().pop();if(k)setAttSid(k)}},[page,logs]);
+
+  const go=p=>{history.pushState({p},'');setPage(p);scrollTo(0,0)};
+  const back=()=>{if(history.state&&history.state.p)history.back();else setPage('home')};
+  useEffect(()=>{const f=()=>setPage('home');addEventListener('popstate',f);return()=>removeEventListener('popstate',f)},[]);
+
+  async function login(){
+    const v=(await D.ref('school_system/data').once('value')).val()||{};
+    if(pw!==(v.appPassword||'Arafa@194'))return setBad(true);
+    const c={classes:arr(v.classes),students:arr(v.students)},idx={};
+    c.students.forEach(s=>idx[s.id]={n:s.name,c:s.classId});
+    D.ref('live/students').set(idx);setCore(c);setOk(true);
+    if(!c.classes.some(x=>x.id===cid))setCid(c.classes.length===1?c.classes[0].id:'');
+  }
+
+  /* ===== البث ===== */
+  function tune(){
+    const n=Math.max(1,Object.keys(R.pcs).length),br=Math.max(12e4,Math.min(5e5,Math.floor(4e6/n))),fps=n>10?15:24,sc=br<25e4?1.5:1;
+    Object.values(R.pcs).forEach(pc=>pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video'){
+      const p=s.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];
+      Object.assign(p.encodings[0],{maxBitrate:br,maxFramerate:fps,scaleResolutionDownBy:sc});s.setParameters(p).catch(()=>{})}}));
+  }
+  async function refresh(){
+    const out={},now=Date.now();
+    for(const u of Object.keys(R.pcs)){
+      const pc=R.pcs[u];let rtt=null,fl2=0;
+      try{const st=await pc.getStats();st.forEach(r=>{
+        if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded'&&r.currentRoundTripTime!=null)rtt=r.currentRoundTripTime*1000;
+        if(r.type==='remote-inbound-rtp'&&r.kind==='video'){fl2=r.fractionLost||0;if(rtt==null&&r.roundTripTime!=null)rtt=r.roundTripTime*1000}})}catch(e){}
+      const l=lvl(rtt,fl2,pc.connectionState);out[u]={l,rtt:rtt==null?null:Math.round(rtt)};
+      if(l>0&&R.sid){const a=R.att[u];
+        if(!a){R.att[u]={t:now,e:now};D.ref(`live/att/${R.sid}/${u}`).set({t:now,e:now})}
+        else if(now-a.e>6e4){a.e=now;D.ref(`live/att/${R.sid}/${u}/e`).set(now)}}
+    }
+    setPeers(out);tune();
+  }
+  async function start(){
+    if(!cid)return alert('اختر الصف أولاً');
+    await loadIce();
+    try{R.stream=await getMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:360},frameRate:{ideal:24,max:24}},audio:{echoCancellation:!hp,noiseSuppression:true,autoGainControl:true}})}catch(e){return alert(mediaErr(e))}
+    R.title=ttl.trim()||'محاضرة '+dt(Date.now());R.cid=cid;R.kk={};R.att={};R.curV=R.stream.getVideoTracks()[0];
+    for(const p of ['chat','hands','talk'])await D.ref(`live/${p}/${cid}`).remove();
+    const s=R.sid='s'+Date.now();setSid(s);
+    const ses=D.ref('live/sessions/'+cid);await ses.set({title:R.title,t:Date.now(),sid:s});ses.onDisconnect().remove();
+    D.ref(`live/logs/${cid}/${s}`).set({title:R.title,t:Date.now()});
+    const j=R.j=D.ref('live/join/'+cid);
+    j.on('child_added',x=>connect(x.key));j.on('child_changed',x=>connect(x.key));
+    j.on('child_removed',x=>{if(R.pcs[x.key]){R.pcs[x.key].close();delete R.pcs[x.key];refresh()}});
+    R.iv=setInterval(refresh,3000);setMicOn(true);setCamOn(true);setAttSid(s);setLive(true);keepAwake(true);
+  }
+  async function connect(u){
+    if(R.kk[u])return;
+    if(R.pcs[u])R.pcs[u].close();
+    const base=D.ref(`live/rtc/${R.cid}/${u}`);await base.remove();
+    const pc=R.pcs[u]=new RTCPeerConnection(ICE);
+    [R.curV,...R.stream.getAudioTracks()].forEach(x=>pc.addTrack(x,R.stream));
+    // صوت الطالب يصل للمدرس فقط، ويُسمع فقط إذا سمح له
+    pc.ontrack=e=>{if(e.track.kind!=='audio')return;const a=R.auds[u]=R.auds[u]||new Audio();a.srcObject=new MediaStream([e.track]);a.muted=!R.talk[u];a.play().catch(()=>{})};
+    // صوت المدرس له أولوية عالية على الفيديو حتى لا ينقطع
+    pc.getSenders().forEach(s=>{if(!s.track)return;const p=s.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];
+      if(s.track.kind==='audio')Object.assign(p.encodings[0],{maxBitrate:48000,priority:'high',networkPriority:'high'});else p.encodings[0].maxBitrate=3e5;
+      s.setParameters(p).catch(()=>{})});
+    pc.onicecandidate=e=>e.candidate&&base.child('tc').push(e.candidate.toJSON());
+    pc.onconnectionstatechange=refresh;
+    const add=c=>pc.remoteDescription?pc.addIceCandidate(c).catch(()=>{}):setTimeout(()=>add(c),300);
+    base.child('answer').on('value',async s=>{const a=s.val();if(a&&!pc.remoteDescription)await pc.setRemoteDescription(a)});
+    base.child('sc').on('child_added',s=>add(s.val()));
+    await pc.setLocalDescription(await pc.createOffer());
+    await base.child('offer').set({type:pc.localDescription.type,sdp:pc.localDescription.sdp});tune();
+  }
+  function swap(v){R.curV=v;Object.values(R.pcs).forEach(pc=>pc.getSenders().forEach(s=>s.track&&s.track.kind==='video'&&s.replaceTrack(v)))}
+  async function share(){
+    if(R.sharing)return unshare();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return alert('مشاركة الشاشة غير مدعومة على الموبايل، استخدم الكمبيوتر لها.');
+    let d;try{d=await navigator.mediaDevices.getDisplayMedia({video:true})}catch(e){return}
+    R.sharing=d;const v=d.getVideoTracks()[0];v.onended=unshare;swap(v);setSharing(true);
+  }
+  function unshare(){
+    if(!R.sharing)return;R.sharing.getTracks().forEach(x=>x.stop());R.sharing=null;
+    swap(R.stream.getVideoTracks()[0]);setSharing(false);
+  }
+  function togMic(){const t=R.stream.getAudioTracks()[0];t.enabled=!t.enabled;setMicOn(t.enabled)}
+  function togCam(){const t=R.stream.getVideoTracks()[0];t.enabled=!t.enabled;setCamOn(t.enabled)}
+  async function stop(){
+    if(!confirm('إنهاء المحاضرة؟'))return;
+    const cl=R.cid,sd=R.sid;setEnding(true);clearInterval(R.iv);
+    if(R.sharing){R.sharing.getTracks().forEach(x=>x.stop());R.sharing=null;setSharing(false)}
+    const now=Date.now();Object.keys(R.att).forEach(u=>{if(R.pcs[u])D.ref(`live/att/${sd}/${u}/e`).set(now)});
+    R.j.off();Object.values(R.pcs).forEach(p=>p.close());R.pcs={};Object.values(R.auds).forEach(a=>a.srcObject=null);R.auds={};setPeers({});
+    await D.ref('live/sessions/'+cl).remove();
+    await D.ref('live/chat/'+cl).remove();setSid('');
+    for(const p of ['join','rtc','hands','talk'])await D.ref(`live/${p}/${cl}`).remove();
+    D.ref(`live/kicked/${cl}/${sd}`).remove();
+    R.stream.getTracks().forEach(x=>x.stop());keepAwake(false);
+    setLive(false);setEnding(false);
+  }
+  async function kick(u,n){
+    if(!confirm('طرد '+n+' من المحاضرة؟'))return;
+    R.kk[u]=1;await D.ref(`live/kicked/${R.cid}/${R.sid}/${u}`).set(true);
+    if(R.pcs[u]){R.pcs[u].close();delete R.pcs[u]}
+    D.ref(`live/join/${R.cid}/${u}`).remove();D.ref(`live/hands/${R.cid}/${u}`).remove();D.ref(`live/talk/${R.cid}/${u}`).remove();refresh();
+  }
+  function unkick(u){delete R.kk[u];D.ref(`live/kicked/${R.cid}/${R.sid}/${u}`).remove()}
+  function say(){const m=cm.trim();if(!m||!sid)return;D.ref(`live/chat/${cid}/${sid}`).push({n:'المدرس',id:'T',m:m.slice(0,300),t:Date.now()});setCm('')}
+  function mic(k,on){const r=D.ref(`live/talk/${cid}/${k}`);if(on)r.set(true);else{r.remove();D.ref(`live/hands/${cid}/${k}`).remove()}}
+
+  /* ===== الملفات والمسجلة والإيميلات ===== */
+  async function upl(){
+    const f=fl.current.files[0];if(!cid||!f)return alert('اختر الصف والملف أولاً');
+    if(f.size>200*1048576)return alert('الحد الأقصى 200 ميجابايت');
+    const id='f'+Date.now(),r=S.ref(`files/${cid}/${id}-${f.name.replace(/[^\w.\u0600-\u06FF-]+/g,'_')}`);
+    try{const k=r.put(f);k.on('state_changed',s=>setUp(Math.round(100*s.bytesTransferred/s.totalBytes)+'%'));await k;
+      await D.ref(`live/files/${cid}/${id}`).set({name:f.name,type:f.type,t:Date.now(),url:await r.getDownloadURL(),p:r.fullPath});setUp('تم الرفع ✓');fl.current.value=''}
+    catch(e){setUp('فشل الرفع، تحقق من قواعد Firebase Storage')}
+  }
+  async function delF(k,p){if(confirm('حذف الملف؟')){await S.ref(p).delete().catch(()=>{});D.ref(`live/files/${cid}/${k}`).remove()}}
+  async function addLec(){
+    if(!cid)return alert('اختر الصف أولاً');
+    const yt=ytId(lu);if(!yt)return alert('الرابط غير صحيح. الصق رابط فيديو يوتيوب.');
+    await D.ref(`live/lectures/${cid}/l${Date.now()}`).set({title:lt.trim()||'محاضرة '+dt(Date.now()),t:Date.now(),yt});setLt('');setLu('');
+  }
+  function delLec(k){if(confirm('حذف هذه المحاضرة من القائمة؟'))D.ref(`live/lectures/${cid}/${k}`).remove()}
+  const emList=()=>Object.values(emails).map(x=>x.e).join(', ');
+  function copyEm(){
+    (navigator.clipboard?navigator.clipboard.writeText(emList()):Promise.reject()).then(()=>alert('تم نسخ '+Object.keys(emails).length+' بريد ✓'))
+    .catch(()=>{const e=document.getElementById('emb');e.select();document.execCommand('copy');alert('تم النسخ')});
+  }
+
+  /* ===== الاختبارات ===== */
+  function addQ(){
+    if(!cid)return alert('اختر الصف أولاً');
+    const qs=parseQ(qb);
+    if(!qt.trim()||!qs.length)return alert('أدخل عنواناً وسؤالاً واحداً على الأقل، مع خيارين وإجابة صحيحة مسبوقة بـ *');
+    D.ref('live/quizzes/'+cid).push({title:qt.trim(),qs,t:Date.now()});setQt('');setQb('');alert('تم حفظ الاختبار ✓');
+  }
+  function delQ(k){if(confirm('حذف الاختبار ونتائجه؟')){D.ref(`live/quizzes/${cid}/${k}`).remove();D.ref('live/results/'+k).remove()}}
+
+  /* ===================== الواجهة ===================== */
+  if(!ok)return(<>
+    <div className="hero" style={{paddingBottom:90}}><div className="in"><div className="av">🎙</div><div className="sp"><h1>الشاعر لايف</h1><small>لوحة تحكم المدرس</small></div></div></div>
+    <div className="login"><div className="c"><div className="lg">🔐</div><h3 style={{justifyContent:'center',fontSize:'1.2rem'}}>دخول المدرس</h3>
+      <p className="mu">كلمة المرور نفسها المستخدمة في نظام الحضور.</p>
+      <input type="password" placeholder="كلمة المرور" value={pw} onChange={e=>setPw(e.target.value)} onKeyDown={e=>e.key==='Enter'&&login()} style={{textAlign:'center'}}/>
+      {bad&&<div className="alert er">كلمة المرور غير صحيحة</div>}
+      <button className="btn w" style={{marginTop:12}} onClick={login}>دخول</button></div></div></>);
+
+  const roster=core.students.filter(s=>s.classId===cid);
+  const L=Object.keys(lecs||{}).map(k=>({...lecs[k],k})).sort((a,b)=>b.t-a.t);
+  const qkeys=Object.keys(quizzes).sort((a,b)=>quizzes[a].t-quizzes[b].t);
+  const res=(k,id)=>results[k]&&results[k][id];
+  const table=roster.map(s=>{let sc=0,n=0,dn=0;qkeys.forEach(k=>{n+=quizzes[k].qs.length;const r=res(k,s.id);if(r){sc+=r.s;dn++}});return{s,pct:n?Math.round(100*sc/n):0,dn}}).sort((a,b)=>b.pct-a.pct||b.dn-a.dn);
+  const rankOf=id=>table.findIndex(r=>r.s.id===id)+1;
+  const connected=Object.keys(peers).filter(u=>peers[u].l>0).length;
+  const missingEm=roster.filter(s=>!emails[s.id]);
+  function csv(){
+    const rows=[['الاسم',...qkeys.map(k=>quizzes[k].title),'المتوسط %','الترتيب']];
+    table.forEach(r=>rows.push([r.s.name,...qkeys.map(k=>{const x=res(k,r.s.id);return x?x.s+'/'+x.n:'-'}),r.pct,rankOf(r.s.id)]));
+    const b=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='الدرجات.csv';a.click();
+  }
+  const noCls=<div className="c"><Empty ic="👆" t="اختر الصف أولاً من الصفحة الرئيسية"/></div>;
+
+  /* ---------- الرئيسية ---------- */
+  if(page==='home')return(<>
+    <div className="hero"><div className="in"><div className="av">🎙</div><div className="sp"><h1>لوحة المدرس</h1><small>الشاعر لايف</small></div>
+      <select className="hsel" value={cid} disabled={live||ending} onChange={e=>setCid(e.target.value)}><option value="">اختر الصف</option>{core.classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div></div>
+    <div className="wrap up">
+      {!cid&&<div className="alert" style={{marginTop:0,marginBottom:14}}>اختر الصف من القائمة بالأعلى لتبدأ.</div>}
+      {live&&<div className="ban"><span className="dot"/><div className="sp"><b>بث جارٍ الآن</b><div className="mu">{connected} طالب متصل من {roster.length}</div></div><button className="btn sm" onClick={()=>go('live')}>العودة للبث</button></div>}
+      <div className="tiles">
+        <Tile ic="📡" c="c1" t="البث المباشر" s={live?'المحاضرة جارية':'ابدأ محاضرة جديدة'} pill={live&&'مباشر'} onClick={()=>go('live')}/>
+        <Tile ic="🗓" c="c8" t="الحضور" s={Object.keys(logs).length+' محاضرة مسجلة'} onClick={()=>go('att')}/>
+        <Tile ic="🎞" c="c2" t="المحاضرات المسجلة" s={L.length+' محاضرة'} onClick={()=>go('rec')}/>
+        <Tile ic="📁" c="c3" t="الملفات" s={Object.keys(files||{}).length+' ملف'} onClick={()=>go('files')}/>
+        <Tile ic="📝" c="c4" t="الاختبارات" s={qkeys.length+' اختبار'} onClick={()=>go('quiz')}/>
+        <Tile ic="🏆" c="c6" t="الدرجات والترتيب" s="جدول كل الطلاب" onClick={()=>go('grades')}/>
+        <Tile ic="🎯" c="c5" t="تحليل الأخطاء" s="أكثر الأسئلة خطأً" onClick={()=>go('errors')}/>
+        <Tile ic="✉️" c="c7" t="إيميلات الصف" s={(roster.length-missingEm.length)+' من '+roster.length+' سجلوا'} onClick={()=>go('emails')}/>
+      </div></div></>);
+
+  /* ---------- البث ---------- */
+  if(page==='live')return(
+    <Page t="البث المباشر" back={back} right={live&&<span className="tag r">● مباشر</span>}>
+      {!cid?noCls:<div className="grid2"><div>
+        <div className="stage">
+          <video ref={mev} muted autoPlay playsInline/>
+          {!live&&<div className="ph"><div><span className="em">🎙</span><b>جاهز للبدء</b>اكتب عنوان المحاضرة ثم اضغط ابدأ</div></div>}
+          {live&&<div className="ov"><span className="chip live">● مباشر</span><span className="chip">👥 {connected} / {roster.length}</span></div>}
+        </div>
+        {!live?<div className="c"><h3>🚀 بدء محاضرة جديدة</h3>
+          <input placeholder="عنوان المحاضرة (اختياري)" value={ttl} onChange={e=>setTtl(e.target.value)}/>
+          <label className="sw"><input type="checkbox" checked={hp} onChange={e=>setHp(e.target.checked)}/><div><b>🎧 وضع السماعات (صوت ثابت)</b><div className="mu">يمنع انقطاع صوتك عندما يتحدث طالب. ضع سماعة في أذنك لتجنب الصدى.</div></div></label>
+          <button className="btn w" style={{marginTop:14}} disabled={ending} onClick={start}>▶ ابدأ المحاضرة</button></div>
+        :<div className="ctl">
+          <button className={'btn '+(micOn?'s':'d')} onClick={togMic}>{micOn?'🎤 الميكروفون':'🔇 مكتوم'}</button>
+          <button className={'btn '+(camOn?'s':'d')} onClick={togCam}>{camOn?'📷 الكاميرا':'🚫 مغلقة'}</button>
+          <button className={'btn '+(sharing?'ok':'s')} onClick={share}>{sharing?'⏹ إيقاف المشاركة':'🖥 مشاركة الشاشة'}</button>
+          <button className="btn d" disabled={ending} onClick={stop}>{ending?'جارٍ الإنهاء...':'⏻ إنهاء المحاضرة'}</button></div>}
+        {live&&<div className="c"><h3>💬 دردشة المحاضرة</h3>
+          <div className="chat" ref={chRef}>{chat?Object.values(chat).map((x,i)=><div key={i} className={'m '+(x.id==='T'?'t me':'')}><b>{x.n}</b>{x.m}<small>{tm(x.t)}</small></div>):<Empty ic="👋" t="لا رسائل بعد"/>}</div>
+          <div className="row"><input placeholder="اكتب رسالة للطلاب" value={cm} onChange={e=>setCm(e.target.value)} onKeyDown={e=>e.key==='Enter'&&say()}/><button className="btn" onClick={say}>إرسال</button></div></div>}
+      </div>
+      <div><div className="c"><h3>👥 الطلاب ({connected}/{roster.length})</h3>
+        {roster.map(s=>{const p=peers[s.id],on=p&&p.l>0,h=hands[s.id],tk=talk[s.id],kd=kicked[s.id];return <div className="i" key={s.id}>
+          <div className="who"><span className="dot2">{s.name.trim()[0]}</span><div style={{minWidth:0}}><b>{s.name}{h&&' ✋'}</b>
+            {kd?<span className="tag r">مطرود</span>:on?<span><Bars l={p.l} text/>{p.rtt!=null&&<span className="mu" dir="ltr"> {p.rtt}ms</span>}</span>:<span className="mu">{live?'غير متصل':'—'}</span>}</div></div>
+          {live&&<div className="row" style={{gap:6,flexWrap:'nowrap'}}>
+            {kd?<button className="btn s sm" onClick={()=>unkick(s.id)}>سماح</button>:<>
+              {on&&h&&(tk?<button className="btn d sm" onClick={()=>mic(s.id,0)}>إيقاف</button>:<button className="btn ok sm" onClick={()=>mic(s.id,1)}>🎤 اسمح</button>)}
+              {on&&<button className="btn s sm" title="طرد" onClick={()=>kick(s.id,s.name)}>طرد</button>}</>}</div>}
+        </div>})}
+        {!roster.length&&<Empty ic="👥" t="لا يوجد طلاب في هذا الصف"/>}</div></div></div>}
+    </Page>);
+
+  /* ---------- الحضور ---------- */
+  if(page==='att'){
+    const ks=Object.keys(logs).sort().reverse();
+    return(<Page t="الحضور" back={back}>{!cid?noCls:<>
+      <div className="c"><h3>🗓 اختر المحاضرة</h3>
+        <select value={attSid} onChange={e=>setAttSid(e.target.value)}>{ks.map(k=><option key={k} value={k}>{logs[k].title} — {dt(logs[k].t)} {tm(logs[k].t)}</option>)}</select>
+        {!ks.length&&<Empty ic="🗓" t="لا توجد محاضرات مسجلة بعد"/>}</div>
+      {attSid&&logs[attSid]&&<>
+        <div className="top3"><small>الحاضرون</small><div className="big">{roster.filter(s=>att[s.id]).length} / {roster.length}</div><small>{logs[attSid].title}</small></div>
+        <div className="c"><h3>✅ الحضور والغياب</h3>
+          {roster.map(s=>{const a=att[s.id];return <div className="i" key={s.id}><div className="who"><span className="dot2">{s.name.trim()[0]}</span><b>{s.name}</b></div>
+            {a?<span className="tag g">{tm(a.t)} → {tm(a.e)} · {Math.max(1,Math.round((a.e-a.t)/6e4))} د</span>:<span className="tag r">غائب</span>}</div>})}</div></>}
+    </>}</Page>);
+  }
+
+  /* ---------- المسجلة ---------- */
+  if(page==='rec')return(
+    <Page t="المحاضرات المسجلة" back={back}>{!cid?noCls:<>
+      <div className="c"><h3>➕ إضافة محاضرة مسجلة</h3>
+        <p className="mu">سجّل المحاضرة بأي برنامج، ارفعها على يوتيوب، ثم الصق الرابط هنا.</p>
+        <input placeholder="عنوان المحاضرة" value={lt} onChange={e=>setLt(e.target.value)}/>
+        <input dir="ltr" placeholder="https://youtu.be/..." value={lu} onChange={e=>setLu(e.target.value)}/>
+        <button className="btn w" style={{marginTop:12}} onClick={addLec}>إضافة للطلاب</button></div>
+      <div className="c"><h3>🎞 المحاضرات ({L.length})</h3>
+        {L.map(x=><div className="i" key={x.k}><div className="sp"><b>{x.title}</b><div className="mu">{dt(x.t)}</div></div>
+          <div className="row" style={{gap:6}}><a className="btn s sm" style={{textDecoration:'none'}} href={x.yt?`https://youtu.be/${x.yt}`:x.url} target="_blank" rel="noopener">مشاهدة</a><button className="btn d sm" onClick={()=>delLec(x.k)}>حذف</button></div></div>)}
+        {!L.length&&<Empty ic="🎞" t="لا توجد محاضرات لهذا الصف بعد"/>}</div></>}
+    </Page>);
+
+  /* ---------- الملفات ---------- */
+  if(page==='files')return(
+    <Page t="الملفات" back={back}>{!cid?noCls:<>
+      <div className="c"><h3>⬆️ رفع ملف للصف</h3><p className="mu">PDF أو صور أو فيديو، حتى 200 ميجابايت.</p>
+        <input type="file" ref={fl} accept=".pdf,image/*,video/*"/>
+        <div className="row" style={{marginTop:12}}><button className="btn" onClick={upl}>رفع للصف</button><span className="mu">{up}</span></div></div>
+      <div className="c"><h3>📁 ملفات الصف</h3>
+        {Object.keys(files||{}).map(k=>{const x=files[k];return <div className="i" key={k}><div className="who"><span className="dot2">{x.type.startsWith('image')?'🖼':x.type.startsWith('video')?'🎞':'📄'}</span><a href={x.url} target="_blank" rel="noopener" style={{color:'inherit',fontWeight:700}}>{x.name}</a></div><button className="btn d sm" onClick={()=>delF(k,x.p)}>حذف</button></div>})}
+        {!files&&<Empty ic="📁" t="لا توجد ملفات"/>}</div></>}
+    </Page>);
+
+  /* ---------- الاختبارات ---------- */
+  if(page==='quiz')return(
+    <Page t="الاختبارات" back={back}>{!cid?noCls:<>
+      <div className="c"><h3>➕ اختبار جديد</h3><input placeholder="عنوان الاختبار" value={qt} onChange={e=>setQt(e.target.value)}/>
+        <textarea rows="9" value={qb} onChange={e=>setQb(e.target.value)} placeholder={'اكتب كل سؤال في سطر، ثم خياراته في الأسطر التالية، وضع * قبل الإجابة الصحيحة. افصل بين الأسئلة بسطر فارغ.\n\nما عاصمة مصر؟\n*القاهرة\nالإسكندرية\nأسوان'}/>
+        <button className="btn w" style={{marginTop:12}} onClick={addQ}>حفظ الاختبار للصف</button></div>
+      <div className="c"><h3>📝 اختبارات الصف ({qkeys.length})</h3>
+        {qkeys.slice().reverse().map(k=><div className="i" key={k}><div className="sp"><b>{quizzes[k].title}</b><div className="mu">{quizzes[k].qs.length} أسئلة · أجاب {roster.filter(s=>res(k,s.id)).length} من {roster.length}</div></div><button className="btn d sm" onClick={()=>delQ(k)}>حذف</button></div>)}
+        {!qkeys.length&&<Empty ic="📝" t="لا توجد اختبارات"/>}</div></>}
+    </Page>);
+
+  /* ---------- الدرجات ---------- */
+  if(page==='grades')return(
+    <Page t="الدرجات والترتيب" back={back} right={<button className="btn s sm" onClick={csv}>⬇ Excel</button>}>{!cid?noCls:<>
+      <div className="c"><h3>🏆 ترتيب الطلاب</h3>
+        {table.map((r,i)=><div className="rk" key={r.s.id}><div className="n">{['🥇','🥈','🥉'][i]||i+1}</div>
+          <div className="bd"><div className="row" style={{justifyContent:'space-between'}}><b>{r.s.name}</b><b>{r.pct}%</b></div><div className={'prog '+(r.pct>=60?'gn':'rd')}><i style={{width:r.pct+'%'}}/></div><div className="mu">حلّ {r.dn} من {qkeys.length}</div></div></div>)}
+        {!table.length&&<Empty ic="🏆" t="لا يوجد طلاب"/>}</div>
+      {qkeys.length>0&&<div className="c"><h3>📊 جدول الدرجات</h3><div className="scroll"><table><thead><tr><th>الطالب</th>{qkeys.map(k=><th key={k}>{quizzes[k].title}</th>)}<th>المتوسط</th><th>الترتيب</th></tr></thead>
+        <tbody>{table.map(r=><tr key={r.s.id}><td>{r.s.name}</td>{qkeys.map(k=>{const x=res(k,r.s.id);return <td key={k}>{x?x.s+'/'+x.n:'—'}</td>})}<td><b>{r.pct}%</b></td><td>{rankOf(r.s.id)}</td></tr>)}</tbody></table></div></div>}
+    </>}</Page>);
+
+  /* ---------- تحليل الأخطاء ---------- */
+  if(page==='errors'){
+    const k=eq&&quizzes[eq]?eq:qkeys[qkeys.length-1],Q=k&&quizzes[k];
+    const rs=Q?roster.filter(s=>res(k,s.id)&&res(k,s.id).a):[];
+    const stats=Q?Q.qs.map((x,i)=>{const w=rs.filter(s=>res(k,s.id).a[i]!==x.a),cnt=x.o.map((_,j)=>rs.filter(s=>res(k,s.id).a[i]===j).length);
+      let top=-1,tc=0;cnt.forEach((c,j)=>{if(j!==x.a&&c>tc){tc=c;top=j}});return{x,i,w,pct:rs.length?Math.round(100*w.length/rs.length):0,top,tc}}).sort((a,b)=>b.pct-a.pct):[];
+    return(<Page t="تحليل الأخطاء" back={back}>{!cid?noCls:!qkeys.length?<div className="c"><Empty ic="🎯" t="لا توجد اختبارات بعد"/></div>:<>
+      <div className="c"><h3>🎯 اختر الاختبار</h3><select value={k} onChange={e=>setEq(e.target.value)}>{qkeys.slice().reverse().map(x=><option key={x} value={x}>{quizzes[x].title}</option>)}</select>
+        <p className="mu" style={{marginTop:8}}>{rs.length} طالب أجاب. الأسئلة مرتبة من الأكثر خطأً.</p></div>
+      {stats.map(z=><div className="c" key={z.i}><b>{z.i+1}. {z.x.q}</b>
+        <div className="row" style={{justifyContent:'space-between',marginTop:8}}><span className="mu">أخطأ {z.w.length} من {rs.length}</span><b style={{color:z.pct>=50?'var(--r)':'var(--ink)'}}>{z.pct}%</b></div>
+        <div className="prog rd"><i style={{width:z.pct+'%'}}/></div>
+        <div className="ans"><div className="r">✓ الصحيحة: {z.x.o[z.x.a]}</div>{z.top>=0&&z.tc>0&&<div className="w">الأكثر اختياراً خطأً: {z.x.o[z.top]} ({z.tc})</div>}</div>
+        {z.w.length>0&&<div className="row" style={{marginTop:10,gap:6}}>{z.w.map(s=><span className="tag r" key={s.id}>{s.name}</span>)}</div>}</div>)}
+      {!rs.length&&<div className="c"><Empty ic="🎯" t="لم يجب أحد بعد، أو أن الاختبار قديم بلا تفاصيل"/></div>}
+    </>}</Page>);
+  }
+
+  /* ---------- الإيميلات ---------- */
+  return(
+    <Page t="إيميلات الصف" back={back}>{!cid?noCls:<>
+      <div className="top3"><small>سجّلوا بريدهم</small><div className="big">{roster.length-missingEm.length} / {roster.length}</div><small>انسخها وأضفها لمشاركة الفيديو</small></div>
+      <div className="c"><h3>📋 كل الإيميلات</h3>
+        <p className="mu">انسخها ثم افتح الفيديو في يوتيوب ← الظهور Private ← مشاركة ← الصق الإيميلات.</p>
+        <textarea id="emb" rows="3" dir="ltr" readOnly value={emList()}/>
+        <button className="btn w" style={{marginTop:12}} onClick={copyEm} disabled={!Object.keys(emails).length}>📋 نسخ كل الإيميلات</button></div>
+      {missingEm.length>0&&<div className="c"><h3>⏳ لم يسجلوا بعد ({missingEm.length})</h3><div className="row" style={{gap:6}}>{missingEm.map(s=><span className="tag o" key={s.id}>{s.name}</span>)}</div></div>}
+      <div className="c"><h3>✉️ القائمة</h3>
+        {Object.keys(emails).map(k=><div className="i" key={k}><div className="who"><span className="dot2">{emails[k].n.trim()[0]}</span><b>{emails[k].n}</b></div><small className="mu" dir="ltr">{emails[k].e}</small></div>)}
+        {!Object.keys(emails).length&&<Empty ic="✉️" t="لم يسجل أحد بريده بعد"/>}</div></>}
+    </Page>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+</script></body></html>

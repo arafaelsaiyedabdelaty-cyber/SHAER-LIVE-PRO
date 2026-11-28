@@ -133,6 +133,93 @@ window.getMedia=async function(c){
 /* منع قفل الشاشة أثناء البث/المشاهدة على الموبايل */
 window.keepAwake=async function(on){window._wlw=on;try{if(!on){window._wl&&window._wl.release();window._wl=null;return}if('wakeLock' in navigator)window._wl=await navigator.wakeLock.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&window._wlw)window.keepAwake(true)});
+/* ===== مشاركة من الموبايل: سبورة / صور / كاميرا خلفية =====
+   متصفحات الموبايل (Chrome / Safari) لا تدعم مشاركة الشاشة نفسها، فهذه بدائل تعمل فعلياً */
+window.canShareScreen=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+(function(){
+ function mk(p,css,txt,fn){var e=document.createElement('button');e.style.cssText=css;e.textContent=txt;if(fn)e.onclick=fn;p.appendChild(e);return e}
+ var BTN='border:0;border-radius:12px;padding:9px 13px;font:700 .95rem Cairo,sans-serif;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;flex:none';
+ function board(onStop,pick){
+  if(!HTMLCanvasElement.prototype.captureStream){alert('المتصفح لا يدعم هذه الميزة، حدّث Chrome.');return null}
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;z-index:150;background:#0f172a;display:flex;flex-direction:column;font-family:Cairo,sans-serif;direction:rtl;user-select:none;-webkit-user-select:none';
+  var top=document.createElement('div'),bot=document.createElement('div'),area=document.createElement('div');
+  var BAR='display:flex;gap:8px;align-items:center;padding:8px 10px;overflow-x:auto;flex:none;background:#1e1b4b;';
+  top.style.cssText=BAR+'padding-top:calc(env(safe-area-inset-top,0px) + 8px)';
+  bot.style.cssText=BAR+'padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)';
+  area.style.cssText='flex:1;min-height:0;position:relative;background:#334155';
+  var c=document.createElement('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:#fff';
+  area.appendChild(c);ov.appendChild(top);ov.appendChild(area);ov.appendChild(bot);document.body.appendChild(ov);
+  var r=area.getBoundingClientRect(),k=1280/Math.max(r.width,r.height);
+  var W=Math.max(2,Math.round(r.width*k)),H=Math.max(2,Math.round(r.height*k));
+  c.width=W;c.height=H;var g=c.getContext('2d');
+  function newInk(){var i=document.createElement('canvas');i.width=W;i.height=H;return i}
+  var pages=[{bg:null,ink:newInk()}],cur=0,color='#111827',erase=false,flip=false,mini=null,lab;
+
+  /* الشريط العلوي */
+  mk(top,BTN+';background:#e11d48','⏹ إيقاف',function(){onStop()});
+  mk(top,BTN,'⬇ تصغير',function(){
+    ov.style.display='none';
+    if(!mini)mini=mk(document.body,'position:fixed;z-index:150;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);border:0;border-radius:14px;padding:11px 15px;font:700 .95rem Cairo,sans-serif;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed);box-shadow:0 10px 24px -8px rgba(79,70,229,.7)','✍️ العودة للسبورة',function(){ov.style.display='flex';mini.style.display='none'});
+    mini.style.display='block'});
+  lab=document.createElement('span');lab.style.cssText='color:#fff;font:700 .95rem Cairo,sans-serif;flex:none;padding:0 4px';top.appendChild(lab);
+  mk(top,BTN,'◀',function(){if(cur<pages.length-1){cur++;render()}});
+  mk(top,BTN,'▶',function(){if(cur>0){cur--;render()}});
+  mk(top,BTN,'➕ صفحة',function(){pages.push({bg:null,ink:newInk()});cur=pages.length-1;render()});
+
+  function render(){
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);var p=pages[cur];
+    if(p.bg){var s=Math.min(W/p.bg.width,H/p.bg.height),w=p.bg.width*s,h=p.bg.height*s;g.drawImage(p.bg,(W-w)/2,(H-h)/2,w,h)}
+    g.drawImage(p.ink,0,0);
+    flip=!flip;g.fillStyle=flip?'#fefefe':'#ffffff';g.fillRect(0,0,2,2); /* يبقي الفيديو يتجدد للطلاب الجدد */
+    lab.textContent=(cur+1)+' / '+pages.length}
+
+  /* الرسم */
+  var dn=false,lx=0,ly=0;
+  function pt(e){var b=c.getBoundingClientRect();return[(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
+  function seg(x0,y0,x1,y1){var x=pages[cur].ink.getContext('2d');
+    x.globalCompositeOperation=erase?'destination-out':'source-over';x.strokeStyle=color;x.lineWidth=erase?44:6;x.lineCap='round';x.lineJoin='round';
+    x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke()}
+  c.onpointerdown=function(e){e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}dn=true;var p=pt(e);lx=p[0];ly=p[1];seg(lx,ly,lx+.01,ly);render()};
+  c.onpointermove=function(e){if(!dn)return;e.preventDefault();var p=pt(e);seg(lx,ly,p[0],p[1]);lx=p[0];ly=p[1];render()};
+  c.onpointerup=c.onpointercancel=function(){dn=false};
+
+  /* الشريط السفلي */
+  var cols=['#111827','#dc2626','#2563eb','#16a34a','#f59e0b'],cb=[];
+  function sel(){cb.forEach(function(b,i){b.style.borderColor=(!erase&&cols[i]===color)?'#fff':'transparent'});eb.style.background=erase?'#4f46e5':'rgba(255,255,255,.14)'}
+  var eb;
+  cols.forEach(function(cl){cb.push(mk(bot,'width:36px;height:36px;border-radius:50%;flex:none;cursor:pointer;border:3px solid transparent;background:'+cl,'',function(){color=cl;erase=false;sel()}))});
+  eb=mk(bot,BTN,'🧽 ممحاة',function(){erase=!erase;sel()});
+  mk(bot,BTN,'🗑 مسح',function(){var x=pages[cur].ink.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);render()});
+  var fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.style.display='none';ov.appendChild(fi);
+  fi.onchange=function(){var fs=[].slice.call(fi.files||[]),n=0;
+    fs.forEach(function(f){var im=new Image();im.onload=function(){pages.push({bg:im,ink:newInk()});if(++n===1)cur=pages.length-1;render()};im.src=URL.createObjectURL(f)});fi.value=''};
+  mk(bot,BTN,'🖼 صورة',function(){fi.click()});
+  sel();render();
+
+  var st=c.captureStream(15),iv=setInterval(render,500);
+  st._close=function(){clearInterval(iv);ov.remove();if(mini)mini.remove()};
+  if(pick)fi.click();
+  return st}
+
+ window.mobileShare=function(onStop){return new Promise(function(resolve){
+  var sh=document.createElement('div');
+  sh.style.cssText='position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;font-family:Cairo,sans-serif;direction:rtl';
+  var bx=document.createElement('div');
+  bx.style.cssText='background:#fff;width:100%;max-width:460px;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:10px';
+  bx.innerHTML='<div style="font-weight:800;font-size:1.05rem;text-align:center">📲 ماذا تريد أن تشارك مع الطلاب؟</div><div style="color:#64748b;font-size:.8rem;text-align:center;line-height:1.6">متصفح الموبايل لا يسمح بمشاركة الشاشة نفسها، لذلك هذه البدائل:</div>';
+  sh.appendChild(bx);document.body.appendChild(sh);
+  var CB='border:0;border-radius:14px;padding:13px;font:700 1rem Cairo,sans-serif;cursor:pointer;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed)';
+  function done(v){sh.remove();resolve(v)}
+  sh.onclick=function(e){if(e.target===sh)done(null)};
+  mk(bx,CB,'✍️ سبورة للكتابة بإصبعك',function(){done(board(onStop,false))});
+  mk(bx,CB,'🖼 صور من المعرض (وتكتب عليها)',function(){done(board(onStop,true))});
+  mk(bx,CB,'📷 الكاميرا الخلفية (كتاب / سبورة)',async function(){
+    try{done(await getMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}}))}
+    catch(e){alert(mediaErr(e));done(null)}});
+  mk(bx,CB+';background:#f1f5f9;color:#0f172a','إلغاء',function(){done(null)});
+ })};
+})();
 </script>
 <script type="text/babel">
 const {useState,useEffect,useRef}=React;
@@ -256,20 +343,28 @@ function App(){
   function swap(v){R.curV=v;Object.values(R.pcs).forEach(pc=>pc.getSenders().forEach(s=>s.track&&s.track.kind==='video'&&s.replaceTrack(v)))}
   async function share(){
     if(R.sharing)return unshare();
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return alert('مشاركة الشاشة غير مدعومة على الموبايل، استخدم الكمبيوتر لها.');
+    if(!window.canShareScreen){
+      let m;try{m=await mobileShare(unshare)}catch(e){return alert('تعذر بدء المشاركة')}
+      if(!m)return;R.sharing=m;const mv=m.getVideoTracks()[0];mv.onended=unshare;swap(mv);setSharing(true);return;
+    }
     let d;try{d=await navigator.mediaDevices.getDisplayMedia({video:true})}catch(e){return}
     R.sharing=d;const v=d.getVideoTracks()[0];v.onended=unshare;swap(v);setSharing(true);
   }
-  function unshare(){
-    if(!R.sharing)return;R.sharing.getTracks().forEach(x=>x.stop());R.sharing=null;
-    swap(R.stream.getVideoTracks()[0]);setSharing(false);
+  async function unshare(){
+    if(!R.sharing)return;const s=R.sharing;R.sharing=null;s.getTracks().forEach(x=>x.stop());s._close&&s._close();
+    let t=R.stream.getVideoTracks()[0];
+    if(!t||t.readyState!=='live'){ /* الكاميرا الخلفية قد توقف الأمامية على بعض الأجهزة */
+      try{const n=await getMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:360},frameRate:{ideal:24,max:24}}});
+        const nt=n.getVideoTracks()[0];t&&R.stream.removeTrack(t);R.stream.addTrack(nt);t=nt;setCamOn(true)}catch(e){}
+    }
+    swap(t);setSharing(false);
   }
   function togMic(){const t=R.stream.getAudioTracks()[0];t.enabled=!t.enabled;setMicOn(t.enabled)}
   function togCam(){const t=R.stream.getVideoTracks()[0];t.enabled=!t.enabled;setCamOn(t.enabled)}
   async function stop(){
     if(!confirm('إنهاء المحاضرة؟'))return;
     const cl=R.cid,sd=R.sid;setEnding(true);clearInterval(R.iv);
-    if(R.sharing){R.sharing.getTracks().forEach(x=>x.stop());R.sharing=null;setSharing(false)}
+    if(R.sharing){R.sharing.getTracks().forEach(x=>x.stop());R.sharing._close&&R.sharing._close();R.sharing=null;setSharing(false)}
     const now=Date.now();Object.keys(R.att).forEach(u=>{if(R.pcs[u])D.ref(`live/att/${sd}/${u}/e`).set(now)});
     R.j.off();Object.values(R.pcs).forEach(p=>p.close());R.pcs={};Object.values(R.auds).forEach(a=>a.srcObject=null);R.auds={};setPeers({});
     await D.ref('live/sessions/'+cl).remove();
@@ -379,7 +474,7 @@ function App(){
         :<div className="ctl">
           <button className={'btn '+(micOn?'s':'d')} onClick={togMic}>{micOn?'🎤 الميكروفون':'🔇 مكتوم'}</button>
           <button className={'btn '+(camOn?'s':'d')} onClick={togCam}>{camOn?'📷 الكاميرا':'🚫 مغلقة'}</button>
-          <button className={'btn '+(sharing?'ok':'s')} onClick={share}>{sharing?'⏹ إيقاف المشاركة':'🖥 مشاركة الشاشة'}</button>
+          <button className={'btn '+(sharing?'ok':'s')} onClick={share}>{sharing?'⏹ إيقاف المشاركة':(window.canShareScreen?'🖥 مشاركة الشاشة':'📲 سبورة / صور')}</button>
           <button className="btn d" disabled={ending} onClick={stop}>{ending?'جارٍ الإنهاء...':'⏻ إنهاء المحاضرة'}</button></div>}
         {live&&<div className="c"><h3>💬 دردشة المحاضرة</h3>
           <div className="chat" ref={chRef}>{chat?Object.values(chat).map((x,i)=><div key={i} className={'m '+(x.id==='T'?'t me':'')}><b>{x.n}</b>{x.m}<small>{tm(x.t)}</small></div>):<Empty ic="👋" t="لا رسائل بعد"/>}</div>
